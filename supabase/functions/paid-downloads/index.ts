@@ -52,7 +52,7 @@ function corsFor(req: Request) {
   };
 }
 
-const SLUG_RE = /^[A-Za-z0-9_-]{16,64}$/;
+const SLUG_RE = /^[A-Za-z0-9_-]{3,64}$/;
 const ORDER_RE = /^SKPD_\d{13}_[0-9a-f]{12}$/;
 const TOKEN_RE = /^[A-Za-z0-9_-]{43}$/;
 const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,100}\.[^\s@]{2,24}$/;

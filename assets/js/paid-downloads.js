@@ -7,7 +7,7 @@
   'use strict';
   var FN = 'https://flwlbraeyyrofkhxnvwt.supabase.co/functions/v1/paid-downloads';
   var ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZsd2xicmFleXlyb2ZraHhudnd0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg4MDQzNDEsImV4cCI6MjEwNDM4MDM0MX0.0apM1gnHcYzTSLs0wTfi1fgaNCf0RKbeginWPXg5EbY';
-  var SLUG_RE = /^[A-Za-z0-9_-]{16,64}$/, ORDER_RE = /^SKPD_\d{13}_[0-9a-f]{12}$/, TOKEN_RE = /^[A-Za-z0-9_-]{43}$/;
+  var SLUG_RE = /^[A-Za-z0-9_-]{3,64}$/, ORDER_RE = /^SKPD_\d{13}_[0-9a-f]{12}$/, TOKEN_RE = /^[A-Za-z0-9_-]{43}$/;
   var app = document.getElementById('pdApp');
   var S = { slug: '', doc: null, orderId: '', token: '', paid: null };
 

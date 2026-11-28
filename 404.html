@@ -8,7 +8,7 @@
 <script>
 /* Pretty paid-download links: /download/<slug> → /download/?d=<slug> (GitHub Pages has no rewrites) */
 (function () {
-  var m = location.pathname.match(/^\/download\/([A-Za-z0-9_-]{16,64})\/?$/);
+  var m = location.pathname.match(/^\/download\/([A-Za-z0-9_-]{3,64})\/?$/);
   if (m) location.replace('/download/?d=' + m[1] + location.hash);
 })();
 </script>

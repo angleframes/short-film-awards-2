@@ -22,6 +22,24 @@
   function toast(m, t) { UI.toast(esc(m), t || 'info'); }
   function link(slug) { return SITE + '/download/' + slug; }
   function slugNew() { var b = crypto.getRandomValues(new Uint8Array(15)); return btoa(String.fromCharCode.apply(null, b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  // readable link from the PDF title: "Aanjelikka Glokka Story" → aanjelikka-glokka-story
+  function slugify(t) {
+    var s = String(t || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+      .replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, '');
+    return s.length >= 3 ? s : '';
+  }
+  function slugValid(s) { return /^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$/.test(s); }
+  async function freeSlug(base, exceptId) {
+    base = base || ('pdf-' + slugNew().toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 8));
+    for (var i = 1; i < 50; i++) {
+      var cand = i === 1 ? base : (base.slice(0, 58) + '-' + i);
+      var q = sb.from('pd_documents').select('id').eq('share_slug', cand);
+      var r = await q;
+      if (r.error) throw r.error;
+      if (!(r.data || []).some(function (x) { return x.id !== exceptId; })) return cand;
+    }
+    return base.slice(0, 50) + '-' + slugNew().toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 6);
+  }
   function priceOk(v) { v = Number(v); return Number.isInteger(v) && v >= 1 && v <= 100000; }
   function copy(text, btn) {
     var done = function () { if (!btn) return; var t = btn.textContent; btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = t; }, 1500); };
@@ -126,6 +144,8 @@
         '<div class="pda-btns"><a class="pd-btn sm" target="_blank" rel="noopener" href="' + esc(wa(S.lastTitle, S.lastLink)) + '">Share on WhatsApp</a><a class="pd-btn sm" href="mailto:?subject=' + encodeURIComponent(S.lastTitle) + '&body=' + encodeURIComponent(S.lastLink) + '">Email</a><a class="pd-btn sm" target="_blank" rel="noopener" href="' + esc(S.lastLink) + '">Open</a></div></div>' : '') +
       '<label class="pd-drop" id="pdaDrop"><input type="file" id="pdaFile" accept="application/pdf,.pdf"><b id="pdaFileName">' + (S.file ? esc(S.file.name) : 'Choose a PDF') + '</b><small id="pdaFileInfo">' + (S.file ? esc(size(S.file.size)) : 'or drop it here · up to 50 MB') + '</small></label>' +
       '<label class="pd-field"><span>Title</span><input class="pd-in" id="pdaTitle" maxlength="160" placeholder="e.g. Official Event Guidelines"></label>' +
+      '<label class="pd-field"><span>Link name</span><input class="pd-in pd-mono" id="pdaSlug" maxlength="64" placeholder="made from the title" spellcheck="false" autocapitalize="off"></label>' +
+      '<p class="pd-muted" id="pdaSlugHint" style="margin:-6px 0 0;font-size:.76rem;word-break:break-all">' + esc(SITE + '/download/') + '<b style="color:#fff">…</b></p>' +
       '<label class="pd-field"><span>Short description</span><textarea class="pd-in" id="pdaDesc" maxlength="2000" placeholder="What’s inside this PDF?"></textarea></label>' +
       '<label class="pd-field"><span>Price (₹)</span><div class="pd-money"><input class="pd-in" id="pdaPrice" type="number" inputmode="numeric" min="1" max="100000" step="1" value="' + esc(S.settings.default_price_inr) + '"></div></label>' +
       '<div class="pd-switch-row"><div><b style="font-size:.88rem">Publish now</b><div class="pd-muted" style="font-size:.78rem">Off = saved as draft, link stays closed</div></div><button type="button" class="pd-switch" id="pdaPub" role="switch" aria-checked="' + S.publish + '" aria-label="Publish now"></button></div>' +
@@ -139,6 +159,10 @@
     drop.addEventListener('drop', function (e) { if (e.dataTransfer.files[0]) pick(e.dataTransfer.files[0]); });
     var pub = document.getElementById('pdaPub');
     pub.onclick = function () { S.publish = !S.publish; pub.setAttribute('aria-checked', S.publish); document.getElementById('pdaGo').innerHTML = S.publish ? 'Publish &amp; Generate Link' : 'Save Draft'; };
+    var tIn = document.getElementById('pdaTitle'), sIn = document.getElementById('pdaSlug'), hint = document.getElementById('pdaSlugHint');
+    var showHint = function () { hint.lastChild.textContent = sIn.value || slugify(tIn.value) || '…'; };
+    tIn.oninput = function () { if (!sIn.dataset.touched) sIn.value = slugify(tIn.value); showHint(); };
+    sIn.oninput = function () { sIn.dataset.touched = '1'; sIn.value = sIn.value.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/-{2,}/g, '-'); showHint(); };
     document.getElementById('pdaGo').onclick = upload;
   }
   async function pick(f) {
@@ -150,20 +174,23 @@
     S.file = f;
     document.getElementById('pdaFileName').textContent = f.name;
     document.getElementById('pdaFileInfo').textContent = size(f.size) + ' · ready';
-    var t = document.getElementById('pdaTitle'); if (!t.value) t.value = f.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ').trim().slice(0, 160);
+    var t = document.getElementById('pdaTitle'); if (!t.value) { t.value = f.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ').trim().slice(0, 160); t.oninput(); }
   }
   async function upload() {
     var err = document.getElementById('pdaErr'), go = document.getElementById('pdaGo'), prog = document.getElementById('pdaProg');
     var title = document.getElementById('pdaTitle').value.trim(), desc = document.getElementById('pdaDesc').value.trim(), price = document.getElementById('pdaPrice').value;
-    var bad = !S.file ? 'Choose a PDF first.' : !title ? 'Enter a title.' : !priceOk(price) ? 'Price must be a whole number from ₹1 to ₹1,00,000.' : '';
+    var want = document.getElementById('pdaSlug').value.replace(/^-+|-+$/g, '');
+    var bad = !S.file ? 'Choose a PDF first.' : !title ? 'Enter a title.' : !priceOk(price) ? 'Price must be a whole number from ₹1 to ₹1,00,000.' :
+      (want && !slugValid(want)) ? 'Link name: 3–64 letters, numbers or hyphens.' : '';
     if (bad) { err.textContent = bad; err.hidden = false; return; }
     err.hidden = true; go.disabled = true; go.innerHTML = '<span class="pd-spin"></span>Uploading…'; prog.hidden = false; prog.firstChild.style.width = '35%';
     var path = 'docs/' + crypto.randomUUID() + '.pdf';
     try {
+      var slug = await freeSlug(want || slugify(title));
       var up = await sb.storage.from(BUCKET).upload(path, S.file, { contentType: 'application/pdf', upsert: false, cacheControl: '3600' });
       if (up.error) throw up.error;
       prog.firstChild.style.width = '80%';
-      var ins = await sb.from('pd_documents').insert({ title: title, description: desc, price_inr: Number(price), storage_path: path, file_name: S.file.name.slice(0, 200), file_size: S.file.size, is_published: S.publish }).select('share_slug, title').single();
+      var ins = await sb.from('pd_documents').insert({ title: title, description: desc, price_inr: Number(price), storage_path: path, file_name: S.file.name.slice(0, 200), file_size: S.file.size, is_published: S.publish, share_slug: slug }).select('share_slug, title').single();
       if (ins.error) { await sb.storage.from(BUCKET).remove([path]); throw ins.error; }
       prog.firstChild.style.width = '100%';
       S.lastLink = link(ins.data.share_slug); S.lastTitle = ins.data.title; S.file = null;
@@ -189,7 +216,6 @@
         '<button class="pd-btn sm" data-a="pub">' + (d.is_published ? 'Unpublish' : 'Publish') + '</button>' +
         '<a class="pd-btn sm" target="_blank" rel="noopener" href="' + esc(wa(d.title, link(d.share_slug))) + '">WhatsApp</a>' +
         '<a class="pd-btn sm" target="_blank" rel="noopener" href="' + esc(link(d.share_slug)) + '">Open</a>' +
-        '<button class="pd-btn sm" data-a="rotate">New link</button>' +
         '<button class="pd-btn sm danger" data-a="del">Delete</button></div></article>';
     }).join('');
     box.querySelectorAll('.pda-doc').forEach(function (el) {
@@ -209,6 +235,8 @@
     ov.innerHTML = '<div class="pd-card pd-modal" role="dialog" aria-modal="true" aria-label="Edit document"><h2>Edit document</h2><div class="pda-form">' +
       '<label class="pd-field"><span>Title</span><input class="pd-in" id="peT" maxlength="160" value="' + esc(d.title) + '"></label>' +
       '<label class="pd-field"><span>Short description</span><textarea class="pd-in" id="peD" maxlength="2000">' + esc(d.description) + '</textarea></label>' +
+      '<label class="pd-field"><span>Link name</span><input class="pd-in pd-mono" id="peL" maxlength="64" value="' + esc(d.share_slug) + '" spellcheck="false" autocapitalize="off"></label>' +
+      '<p class="pd-muted" style="margin:-6px 0 0;font-size:.76rem">Changing the link name stops the old link. Buyers who already paid keep their purchase links.</p>' +
       '<label class="pd-field"><span>Price (₹)</span><div class="pd-money"><input class="pd-in" id="peP" type="number" inputmode="numeric" min="1" max="100000" step="1" value="' + esc(d.price_inr) + '"></div></label>' +
       '<p class="pd-muted" style="margin:-4px 0 0;font-size:.78rem">A new price applies to new checkouts only. Completed purchases keep the amount paid.</p>' +
       '<div class="pd-switch-row"><b style="font-size:.88rem">Published</b><button type="button" class="pd-switch" id="peS" role="switch" aria-checked="' + pub + '" aria-label="Published"></button></div>' +
@@ -225,8 +253,15 @@
       var t = ov.querySelector('#peT').value.trim(), p = ov.querySelector('#peP').value, e = ov.querySelector('#peE');
       if (!t) { e.textContent = 'Enter a title.'; e.hidden = false; return; }
       if (!priceOk(p)) { e.textContent = 'Price must be a whole number from ₹1 to ₹1,00,000.'; e.hidden = false; return; }
+      var L = ov.querySelector('#peL').value.trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '');
+      var keep = L === d.share_slug.toLowerCase() ? d.share_slug : L;
+      if (keep !== d.share_slug && !slugValid(keep)) { e.textContent = 'Link name: 3–64 letters, numbers or hyphens.'; e.hidden = false; return; }
       this.disabled = true;
-      var r = await sb.from('pd_documents').update({ title: t, description: ov.querySelector('#peD').value.trim(), price_inr: Number(p), is_published: pub }).eq('id', d.id);
+      if (keep !== d.share_slug) {
+        var taken = await sb.from('pd_documents').select('id').eq('share_slug', keep);
+        if ((taken.data || []).some(function (x) { return x.id !== d.id; })) { this.disabled = false; e.textContent = 'Another document already uses this link name.'; e.hidden = false; return; }
+      }
+      var r = await sb.from('pd_documents').update({ title: t, description: ov.querySelector('#peD').value.trim(), price_inr: Number(p), is_published: pub, share_slug: keep }).eq('id', d.id);
       if (r.error) { this.disabled = false; e.textContent = r.error.message; e.hidden = false; return; }
       close(); toast('Saved.', 'success'); refresh();
     };
