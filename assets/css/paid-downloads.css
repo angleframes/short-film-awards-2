@@ -219,3 +219,6 @@ textarea.pd-in { min-height: 96px; resize: vertical; }
   .pd-ov { align-items: flex-end; padding: 0; }
   .pd-modal { max-width: none; border-radius: 22px 22px 0 0; padding-bottom: max(24px, env(safe-area-inset-bottom)); }
 }
+/* Angle Frames brand on the public download page */
+.pd-brand img { height: auto; width: 120px; }
+@media (max-width: 860px) { .pd-top .pd-brand img { width: 100px; height: auto; } }

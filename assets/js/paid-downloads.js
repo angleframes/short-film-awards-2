@@ -59,7 +59,7 @@
     window.scrollTo(0, 0);
   }
   function unavailable(msg) {
-    document.title = 'Not available | Sharankrishna Short Film Awards';
+    document.title = 'Not available | Angle Frames';
     state(['bad', IC.bad], 'Document not available', '<p>' + esc(msg || 'This link is not active right now.') + '</p>' +
       '<div class="pd-actions"><a class="pd-btn" href="/">Go to the homepage</a><button class="pd-link" id="pdRec">Already paid? Get your download</button></div>');
     document.getElementById('pdRec').onclick = function () { recoverView(''); };
@@ -67,12 +67,12 @@
 
   function docView(owned) {
     var d = S.doc;
-    document.title = d.title + ' | Sharankrishna Short Film Awards';
+    document.title = d.title + ' | Angle Frames';
     app.innerHTML =
       '<div class="pd-stage"><div class="pd-hero">' +
       '<article class="pd-card pd-doc">' +
       '  <div class="pd-file"><div class="pd-file-ic"><b>PDF</b></div><div><div class="pd-mini">PDF document' + (d.file_size ? ' · ' + esc(size(d.file_size)) : '') + '</div>' +
-      '  <div class="pd-2" style="font-size:.86rem;margin-top:4px">Sharankrishna Short Film Awards</div></div></div>' +
+      '  <div class="pd-2" style="font-size:.86rem;margin-top:4px">Angle Frames</div></div></div>' +
       '  <h1>' + esc(d.title) + '</h1>' + (d.description ? '<p class="pd-desc">' + esc(d.description) + '</p>' : '') +
       '  <div class="pd-trust">' +
       '    <div>' + IC.lock + '<span>Secure payment through Cashfree Payments. Your card or UPI details never reach this website.</span></div>' +
@@ -114,7 +114,7 @@
 
   function successView() {
     var p = S.paid;
-    document.title = 'Payment successful | Sharankrishna Short Film Awards';
+    document.title = 'Payment successful | Angle Frames';
     state(['ok', IC.ok], 'Payment Successful!',
       '<p>Your document is now ready to download.</p>' +
       '<dl class="pd-receipt"><div><dt>Document</dt><dd>' + esc(p.title) + '</dd></div><div><dt>Amount paid</dt><dd>' + esc(inr(p.amount)) + '</dd></div>' +
@@ -145,7 +145,7 @@
   }
 
   function recoverView(orderId, note) {
-    document.title = 'Get your download | Sharankrishna Short Film Awards';
+    document.title = 'Get your download | Angle Frames';
     state(['', IC.key], 'Get your download',
       '<p>' + esc(note || 'Enter the order ID from your payment confirmation and the email you used.') + '</p>' +
       '<form class="pd-form" id="pdRecForm" style="text-align:left;margin-top:18px" novalidate>' +
