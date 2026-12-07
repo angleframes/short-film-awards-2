@@ -175,6 +175,7 @@ function switchTab(name) {
   if (name === 'jury' && window.JuryAdmin) JuryAdmin.load();
   if (name === 'sponsors' && window.SponsorsAdmin) SponsorsAdmin.load();
   if (name === 'receipts' && window.ReceiptsAdmin) ReceiptsAdmin.load();
+  if (name === 'activity' && window.ActivityAdmin) ActivityAdmin.load();
 }
 
 /* ═══════════════════════════════════════════════════════
