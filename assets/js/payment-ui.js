@@ -210,6 +210,7 @@ window.SKPayment = (function () {
                     throw new Error(order.message || 'Could not create your payment order.');
                 }
                 s.orderId = order.order_id;
+                if (window.SKTrack) SKTrack.once('ic:' + order.order_id, 'InitiateCheckout', { value: o.fee, currency: 'INR', content_category: c.form.category || '' }, { id: 'ic-' + order.order_id });
                 s.sessionId = order.payment_session_id;
                 s.formKey = formKey;
                 s.snapshot = Object.assign({}, c.form, c.submitExtra || {});
@@ -310,6 +311,8 @@ window.SKPayment = (function () {
     }
 
     function showSuccess(p) {
+        // Purchase fires only here, i.e. after the server confirmed the order PAID; once per order
+        if (window.SKTrack) SKTrack.once('pur:' + p.cashfreeOrderId, 'Purchase', { value: Number(p.amount) || o.fee, currency: 'INR', content_name: 'Film entry' }, { id: 'pur-' + p.cashfreeOrderId });
         var d = o.getDetails(p);
         o.successRoot.innerHTML =
             '<div class="skp-success" role="status">' +
