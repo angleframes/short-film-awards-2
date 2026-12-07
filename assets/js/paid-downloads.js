@@ -114,6 +114,7 @@
 
   function successView() {
     var p = S.paid;
+    if (window.SKTrack && S.orderId) SKTrack.once('pur:' + S.orderId, 'Purchase', { value: Number(p.amount) || 0, currency: 'INR', content_name: 'Download: ' + (p.title || S.slug || '') }, { id: 'pur-' + S.orderId });
     document.title = 'Payment successful | Angle Frames';
     state(['ok', IC.ok], 'Payment Successful!',
       '<p>Your document is now ready to download.</p>' +
