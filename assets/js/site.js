@@ -2125,6 +2125,7 @@
                 if (i === stepNumber) node.classList.add('active');
             }
 
+            if (stepNumber === 2 && window.SKTrack) SKTrack.once('lead:' + new Date().toDateString(), 'Lead', { content_name: 'Film registration' });
             if (stepNumber === 4) generateReviewSummary();
             if (stepNumber === 5 && window.SKPayment) SKPayment.refresh();
             const meta = document.getElementById('portalStepMeta');
