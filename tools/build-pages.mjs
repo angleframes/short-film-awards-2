@@ -127,7 +127,7 @@ ${JSON.stringify(ld, null, 2)}
     src="https://www.facebook.com/tr?id=1143565798427974&ev=PageView&noscript=1"
     /></noscript>
     <!-- End Meta Pixel Code -->
-    <script src="/assets/js/track.js?v=2" defer></script>
+    <script src="/assets/js/track.js?v=3" defer></script>
 
 </head>
 <body class="rs-page" data-page="${p.key}">
