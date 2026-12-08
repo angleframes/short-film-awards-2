@@ -80,5 +80,24 @@ window.SKTrack = (function () {
 
   if (inline) log('PageView', null, uuid());   // Meta already got PageView from the inline snippet
   else event('PageView');
-  return { event: event, once: once };
+  var LEAD_RPC = RPC.replace('track_event', 'save_registration_lead');
+  // Registration contact details → admin follow-up list (Admin → Site Activity → Started registration).
+  // Sent only when the visitor taps Continue on the form; never sent to Meta.
+  function lead(step) {
+    if (bot || local) return;
+    var v = function (id) { var el = document.getElementById(id); return el ? String(el.value || '').trim() : ''; };
+    var email = v('email');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return;
+    var body = JSON.stringify({ p: Object.assign({
+      visitor_id: visitor, session_id: session, device: device, page: location.pathname.slice(0, 120), step: step,
+      name: v('applicantName'), email: email, phone: v('phone'), city: v('city'),
+      film_name: v('filmName'), category: v('category')
+    }, camp) });
+    try {
+      fetch(LEAD_RPC, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', apikey: ANON, Authorization: 'Bearer ' + ANON }, body: body })
+        .catch(function () {});
+    } catch (e) {}
+  }
+
+  return { event: event, once: once, lead: lead };
 })();
