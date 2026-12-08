@@ -69,6 +69,7 @@ function goStep(n) {
     else if (i === n) dot.classList.add('active');
   }
   if (n === 2 && window.SKTrack) SKTrack.once('lead:' + new Date().toDateString(), 'Lead', { content_name: 'Film registration (link)' });
+  if ((n === 2 || n === 3) && window.SKTrack && SKTrack.lead) SKTrack.lead(n);
   if (n === 5 && window.SKPayment) SKPayment.refresh();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
