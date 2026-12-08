@@ -30,8 +30,9 @@ window.ActivityAdmin = (function () {
     '#activityAdmin .aa-recent .aa-row{grid-template-columns:110px minmax(0,1fr) auto}#activityAdmin .aa-muted{color:rgba(255,255,255,.5);font-size:.8rem}' +
     '#activityAdmin .aa-note{font-size:.76rem;color:rgba(255,255,255,.5);margin:14px 0 0}';
 
-  function card(label, value, sub, hero) {
-    return '<div class="aa-card' + (hero ? ' hero' : '') + '"><span>' + esc(label) + '</span><b>' + value + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>';
+  function card(label, value, sub, hero, kind) {
+    return '<button type="button" class="aa-card' + (hero ? ' hero' : '') + '" data-kind="' + kind + '" title="Show the list"><span>' + esc(label) + '</span><b>' + value + '</b>' +
+      (sub ? '<small>' + sub + '</small>' : '') + '<em class="aa-more">View list →</em></button>';
   }
   function list(title, rows, cls) {
     return '<div class="aa-box ' + (cls || '') + '"><h3>' + esc(title) + '</h3>' + (rows || '<p class="aa-muted">No data yet.</p>') + '</div>';
@@ -64,17 +65,17 @@ window.ActivityAdmin = (function () {
         [1, 7, 30, 90].map(function (n) { return '<button type="button" data-d="' + n + '" class="' + (n === days ? 'on' : '') + '">' + (n === 1 ? 'Today' : 'Last ' + n + ' days') + '</button>'; }).join('') +
       '</div><button type="button" class="btn-ghost btn-sm" data-refresh>Refresh</button></div>' +
       '<div class="aa-cards">' +
-        card('Visitors', num(t.visitors), num(t.sessions) + ' visits', true) +
-        card('Page views', num(t.pageviews), t.sessions ? (t.pageviews / t.sessions).toFixed(1) + ' per visit' : '') +
-        card('Started registration', num(t.leads), pct(t.leads, t.sessions) + ' of visits') +
-        card('Started payment', num(t.checkouts), pct(t.checkouts, t.leads) + ' of registrations') +
-        card('Paid entries (verified)', num(v.paid_entries), inr(v.paid_amount) + ' · from payments table') +
-        card('Visits from Meta ads', num(t.from_meta_ads), pct(t.from_meta_ads, t.sessions) + ' of visits') +
+        card('Visitors', num(t.visitors), num(t.sessions) + ' visits', true, 'visitors') +
+        card('Page views', num(t.pageviews), t.sessions ? (t.pageviews / t.sessions).toFixed(1) + ' per visit' : '', false, 'pageviews') +
+        card('Started registration', num(t.leads), pct(t.leads, t.sessions) + ' of visits', false, 'leads') +
+        card('Started payment', num(t.checkouts), pct(t.checkouts, t.leads) + ' of registrations', false, 'checkouts') +
+        card('Paid entries (verified)', num(v.paid_entries), inr(v.paid_amount) + ' · from payments table', false, 'paid') +
+        card('Visits from Meta ads', num(t.from_meta_ads), pct(t.from_meta_ads, t.sessions) + ' of visits', false, 'meta') +
       '</div>' +
       '<div class="aa-box aa-chart"><h3>Daily traffic</h3>' + chart(d.daily || []) + '</div>' +
       '<div class="aa-grid">' +
         list('Funnel', funnel.map(function (f, i) {
-          return '<div class="aa-row"><span>' + esc(f[0]) + '</span><b>' + num(f[1]) + '</b><em>' + (i ? pct(f[1], funnel[i - 1][1]) : '') + '</em></div>';
+          return '<div class="aa-row" data-kind="' + ['visitors', 'leads', 'checkouts', 'paid'][i] + '" style="cursor:pointer"><span>' + esc(f[0]) + '</span><b>' + num(f[1]) + '</b><em>' + (i ? pct(f[1], funnel[i - 1][1]) : '') + '</em></div>';
         }).join(''), 'aa-funnel') +
         list('Top pages', d.pages.map(function (p) {
           return '<div class="aa-row"><span title="' + esc(p.path) + '">' + esc(p.path) + '</span><b>' + num(p.views) + '</b></div><div class="aa-bar"><i style="width:' + (p.views / maxPage * 100).toFixed(1) + '%"></i></div>';
@@ -98,6 +99,99 @@ window.ActivityAdmin = (function () {
       '“Paid (Pixel)” counts browser confirmations; “Paid entries (verified)” comes from server-confirmed payments and is the number to trust.</p>';
     root.querySelectorAll('[data-d]').forEach(function (b) { b.onclick = function () { days = +b.getAttribute('data-d'); load(); }; });
     root.querySelector('[data-refresh]').onclick = load;
+    root.querySelectorAll('[data-kind]').forEach(function (b) { b.onclick = function () { openList(b.getAttribute('data-kind')); }; });
+  }
+
+  /* ───────── drill-down lists ───────── */
+  var KINDS = {
+    visitors: { title: 'Visitors', sub: 'One row per browser. Name / phone appear when that visitor filled the registration form.',
+      cols: [['last_seen', 'Last seen', 'dt'], ['name', 'Name'], ['phone', 'Phone', 'ph'], ['email', 'Email'], ['visits', 'Visits'], ['pageviews', 'Pages'],
+             ['pages', 'Viewed'], ['source', 'Source'], ['campaign', 'Campaign'], ['device', 'Device'], ['did', 'Did']] },
+    pageviews: { title: 'Page views', sub: 'Every page opened, newest first (latest 500).',
+      cols: [['at', 'Time', 'dt'], ['page', 'Page'], ['name', 'Visitor name'], ['visitor', 'Visitor id'], ['source', 'Source'], ['campaign', 'Campaign'], ['device', 'Device']] },
+    leads: { title: 'Started registration', sub: 'People who filled step 1 of the form (name, email, phone) — with whether they went on to pay. Saved from 8 Dec 2026.',
+      cols: [['at', 'Started', 'dt'], ['name', 'Name'], ['phone', 'Phone', 'ph'], ['email', 'Email', 'em'], ['city', 'City'], ['film', 'Film'], ['category', 'Category'],
+             ['status', 'Status', 'st'], ['source', 'Source'], ['campaign', 'Campaign'], ['device', 'Device']] },
+    checkouts: { title: 'Started payment', sub: 'Payment window opened. Contact details come from the same visitor\'s registration form.',
+      cols: [['at', 'Time', 'dt'], ['name', 'Name'], ['phone', 'Phone', 'ph'], ['email', 'Email', 'em'], ['category', 'Category'], ['value', 'Amount', 'inr'],
+             ['status', 'Status', 'st'], ['source', 'Source'], ['campaign', 'Campaign'], ['device', 'Device']] },
+    paid: { title: 'Paid entries (verified)', sub: 'Server-confirmed payments in this period (archived entries excluded).',
+      cols: [['at', 'Paid', 'dt'], ['name', 'Name'], ['phone', 'Phone', 'ph'], ['email', 'Email', 'em'], ['film', 'Film'], ['category', 'Category'],
+             ['amount', 'Amount', 'inr'], ['method', 'Method'], ['source', 'Came from'], ['campaign', 'Campaign']] },
+    meta: { title: 'Visits from Meta ads', sub: 'Visits that arrived from a Facebook / Instagram ad.',
+      cols: [['at', 'Time', 'dt'], ['name', 'Name'], ['phone', 'Phone', 'ph'], ['source', 'Source'], ['campaign', 'Campaign'], ['pageviews', 'Pages'], ['pages', 'Viewed'],
+             ['did', 'Did'], ['device', 'Device']] }
+  };
+  var LCSS = '.aa-ov{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.66);display:grid;place-items:center;padding:20px}' +
+    '.aa-modal{width:min(1200px,100%);max-height:90vh;display:flex;flex-direction:column;border-radius:20px;border:1px solid rgba(255,255,255,.14);background:#0e0e11;box-shadow:0 40px 120px rgba(0,0,0,.7)}' +
+    '.aa-mh{display:flex;gap:12px;align-items:flex-start;padding:20px 22px 10px}.aa-mh h2{margin:0;font-size:1.05rem;letter-spacing:.5px;text-transform:uppercase}' +
+    '.aa-mh p{margin:4px 0 0;color:rgba(255,255,255,.55);font-size:.8rem}.aa-mh .sp{flex:1}' +
+    '.aa-tools{display:flex;gap:8px;flex-wrap:wrap;padding:4px 22px 12px;align-items:center}.aa-tools input{flex:1 1 220px;height:38px;border-radius:999px;padding:0 16px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);color:#fff;font:inherit;font-size:.84rem;outline:none}' +
+    '.aa-tools .cnt{color:rgba(255,255,255,.55);font-size:.78rem}' +
+    '.aa-tw{overflow:auto;padding:0 22px 20px}.aa-t{width:100%;border-collapse:collapse;font-size:.8rem}' +
+    '.aa-t th{position:sticky;top:0;background:#0e0e11;text-align:left;font-size:.62rem;letter-spacing:1.4px;text-transform:uppercase;color:rgba(255,255,255,.5);padding:10px 8px;border-bottom:1px solid rgba(255,255,255,.1);white-space:nowrap}' +
+    '.aa-t td{padding:9px 8px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:top;max-width:260px;overflow-wrap:anywhere}' +
+    '.aa-t td.nw{white-space:nowrap}.aa-ph a{color:#fff;text-decoration:none;margin-right:6px}.aa-ph .wa{font-size:.68rem;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:2px 8px;color:rgba(255,255,255,.8)}' +
+    '.aa-st{font-size:.68rem;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.25);white-space:nowrap}' +
+    '.aa-st.paid{background:#fff;color:#000;border-color:#fff}.aa-st.np{border-style:dashed}' +
+    '#activityAdmin button.aa-card{font:inherit;color:inherit;text-align:left;cursor:pointer;transition:border-color .2s,transform .2s}' +
+    '#activityAdmin button.aa-card:hover{border-color:rgba(255,255,255,.35);transform:translateY(-2px)}#activityAdmin .aa-more{display:block;font-style:normal;font-size:.68rem;margin-top:8px;opacity:.55}';
+
+  function cell(v, type) {
+    if (v == null || v === '') return '<td class="aa-muted">—</td>';
+    if (type === 'dt') return '<td class="nw">' + esc(new Date(v).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })) + '</td>';
+    if (type === 'inr') return '<td class="nw">' + esc(inr(v)) + '</td>';
+    if (type === 'ph') {
+      var d = String(v).replace(/\D/g, ''), wa = d.length === 10 ? '91' + d : d;
+      return '<td class="nw aa-ph"><a href="tel:' + esc(v) + '">' + esc(v) + '</a><a class="wa" href="https://wa.me/' + esc(wa) + '" target="_blank" rel="noopener">WhatsApp</a></td>';
+    }
+    if (type === 'em') return '<td><a href="mailto:' + esc(v) + '" style="color:inherit">' + esc(v) + '</a></td>';
+    if (type === 'st') return '<td><span class="aa-st ' + (v === 'Paid' ? 'paid' : v === 'Payment not completed' ? 'np' : '') + '">' + esc(v) + '</span></td>';
+    return '<td>' + esc(v) + '</td>';
+  }
+  function csv(cols, rows, name) {
+    var q = function (x) { var s = String(x == null ? '' : x); if (/^[=+\-@]/.test(s)) s = "'" + s; return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    var out = '\ufeff' + [cols.map(function (c) { return c[1]; })].concat(rows.map(function (r) { return cols.map(function (c) { return r[c[0]]; }); }))
+      .map(function (r) { return r.map(q).join(','); }).join('\r\n');
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([out], { type: 'text/csv' })); a.download = name + '.csv';
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+  }
+  async function openList(kind) {
+    var K = KINDS[kind]; if (!K) return;
+    if (!document.getElementById('aaLCss')) { var st = document.createElement('style'); st.id = 'aaLCss'; st.textContent = LCSS; document.head.appendChild(st); }
+    var ov = document.createElement('div'); ov.className = 'aa-ov';
+    var range = days === 1 ? 'Today' : 'Last ' + days + ' days';
+    ov.innerHTML = '<div class="aa-modal" role="dialog" aria-modal="true" aria-label="' + esc(K.title) + '"><div class="aa-mh"><div><h2>' + esc(K.title) + ' · ' + esc(range) + '</h2><p>' + esc(K.sub) + '</p></div>' +
+      '<span class="sp"></span><button type="button" class="btn-ghost btn-sm" data-x>Close</button></div>' +
+      '<div class="aa-tools"><input type="search" placeholder="Search name, phone, email, page, campaign…" data-q><span class="cnt" data-c></span><button type="button" class="btn-ghost btn-sm" data-csv>Download CSV</button></div>' +
+      '<div class="aa-tw"><p class="muted-note">Loading…</p></div></div>';
+    document.body.appendChild(ov);
+    var close = function () { ov.remove(); document.removeEventListener('keydown', onKey); };
+    var onKey = function (e) { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', onKey);
+    ov.addEventListener('mousedown', function (e) { if (e.target === ov) close(); });
+    ov.querySelector('[data-x]').onclick = close;
+    var rows = [];
+    try {
+      var r = await sb.rpc('site_activity_detail', { p_kind: kind, p_days: days });
+      if (r.error) throw r.error;
+      if (!r.data || !r.data.ok) throw new Error((r.data && r.data.error) || 'failed');
+      rows = r.data.rows || [];
+    } catch (e) {
+      ov.querySelector('.aa-tw').innerHTML = '<p class="muted-note">Could not load the list. ' + esc(e.message || '') + '</p>'; return;
+    }
+    var box = ov.querySelector('.aa-tw'), q = ov.querySelector('[data-q]'), cnt = ov.querySelector('[data-c]');
+    function draw() {
+      var s = q.value.trim().toLowerCase();
+      var list = !s ? rows : rows.filter(function (row) { return K.cols.some(function (c) { return String(row[c[0]] == null ? '' : row[c[0]]).toLowerCase().indexOf(s) !== -1; }); });
+      cnt.textContent = list.length + (list.length === rows.length ? ' rows' : ' of ' + rows.length);
+      box.innerHTML = !list.length ? '<p class="muted-note">Nothing here yet.</p>' :
+        '<table class="aa-t"><thead><tr>' + K.cols.map(function (c) { return '<th>' + esc(c[1]) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+        list.map(function (row) { return '<tr>' + K.cols.map(function (c) { return cell(row[c[0]], c[2]); }).join('') + '</tr>'; }).join('') + '</tbody></table>';
+    }
+    q.addEventListener('input', draw);
+    ov.querySelector('[data-csv]').onclick = function () { csv(K.cols, rows, 'ssfa-' + kind + '-' + new Date().toISOString().slice(0, 10)); };
+    draw();
   }
 
   async function load() {
