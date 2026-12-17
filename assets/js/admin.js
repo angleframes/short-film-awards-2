@@ -308,6 +308,7 @@ async function loadEntries() {
     return;
   }
   _allEntries = (data || []).filter(r => !r.archived);
+  if (window.Screening) { try { await Screening.load(); } catch (e) {} }
   if (window.Certs) { try { await Certs.refreshWinners(); } catch (e) {} }
   updatePaidCounters();
   _page = 1;
@@ -446,6 +447,7 @@ function applyFilters() {
   _filtered = _allEntries.filter(r => {
     if (_payView === 'paid' && !isPaidEntry(r)) return false;
     if (_payView === 'unpaid' && isPaidEntry(r)) return false;
+    if (_payView === 'shortlisted' && !(isPaidEntry(r) && window.Screening && Screening.isShortlisted(r.id))) return false;
     if (track &&!(r.category||'').toLowerCase().includes(track)) return false;
     if (q) {
       const haystack = [
@@ -469,6 +471,7 @@ function applyFilters() {
 
   _page = 1;
   renderEntriesPage();
+  if (window.Screening) Screening.afterRender(_payView);
 }
 
 function renderEntriesPage() {
@@ -483,7 +486,9 @@ function renderEntriesPage() {
   document.getElementById('entriesCount').textContent = `${total} result${total !== 1 ? 's' : ''} (${_allEntries.length} total)`;
 
   if (!slice.length) {
-    const emptyMsg = _payView === 'unpaid'
+    const emptyMsg = _payView === 'shortlisted'
+      ? '<h3>No shortlisted films yet</h3><p>Open the Paid tab and press ☆ Shortlist on the films that should go to the main jury.</p>'
+      : _payView === 'unpaid'
       ? '<h3>No unpaid entries</h3><p>Applicants who start checkout but don\'t finish payment appear here.</p>'
       : '<h3>No film entries yet</h3><p>New submissions will appear here automatically.</p>';
     body.innerHTML = `<tr><td colspan="7"><div class="empty-state"><div class="em-icon">🎞️</div>${emptyMsg}</div></td></tr>`;
@@ -508,6 +513,7 @@ function renderEntriesPage() {
       <td style="font-weight:500;">${esc(r.film_name||'—')}</td>
       <td>${trackTag(r)}</td>
       <td>${payTag(r)}</td>
+      <td>${window.Screening && isPaidEntry(r) ? Screening.cellHtml(r) : '<span style="color:var(--mut);font-size:.74rem;">—</span>'}</td>
       <td>
         <button class="btn-ghost btn-xs" onclick="openDrawer(${gIdx})">View Details</button>
         ${verifyBtnHtml(r)}
@@ -523,6 +529,7 @@ function renderEntriesPage() {
     return `<div class="entry-card">
       <div class="ec-film">${esc(r.film_name||'—')}</div>
       <div class="ec-meta">${esc(r.applicant_name||'—')} · ${fmtDate(r.created_at)}</div>
+      ${window.Screening && isPaidEntry(r) ? '<div class="ec-row">' + Screening.cellHtml(r) + '</div>' : ''}
       <div class="ec-row">${trackTag(r)} ${payTag(r)}
         <button class="btn-ghost btn-xs" style="margin-left:auto;" onclick="openDrawer(${gIdx})">View Details</button>
         ${verifyBtnHtml(r)}
