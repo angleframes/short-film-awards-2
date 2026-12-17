@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>/* never inside another site's frame */
+if (window.top !== window.self) { document.documentElement.style.display = 'none'; try { window.top.location = window.self.location.href; } catch (e) {} }</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#060608">
+<title>Jury Shortlist | Sharankrishna Short Film Awards</title>
+<link rel="icon" type="image/png" href="/Favicon.png">
+<link rel="stylesheet" href="/assets/css/ui-components.css">
+<link rel="stylesheet" href="/assets/css/jury-review.css?v=1">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="jr">
+<header class="jr-top">
+  <div class="jr-brand"><b>SHARANKRISHNA</b><span>SHORT FILM AWARDS 2026</span></div>
+  <div class="jr-tag">Jury shortlist · confidential</div>
+</header>
+<main id="jrApp"><p class="jr-muted jr-gate">Loading the shortlist…</p></main>
+<div class="jr-player" id="jrPlayer" hidden>
+  <div class="jr-player-bar"><div><b id="jrPTitle"></b><span id="jrPMeta"></span></div>
+    <div class="jr-player-actions"><a id="jrPOpen" target="_blank" rel="noopener">Open original ↗</a><button type="button" id="jrPClose" aria-label="Close">✕</button></div></div>
+  <div class="jr-frame" id="jrFrame"></div>
+</div>
+<script src="/assets/js/ui-components.js"></script>
+<script src="/assets/js/youtube.js?v=1"></script>
+<script src="/assets/js/jury-review.js?v=1"></script>
+</body>
+</html>
