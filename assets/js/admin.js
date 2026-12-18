@@ -448,6 +448,8 @@ function applyFilters() {
     if (_payView === 'paid' && !isPaidEntry(r)) return false;
     if (_payView === 'unpaid' && isPaidEntry(r)) return false;
     if (_payView === 'shortlisted' && !(isPaidEntry(r) && window.Screening && Screening.isShortlisted(r.id))) return false;
+    if (_payView === 'watched' && !(isPaidEntry(r) && window.Screening && Screening.isWatched(r.id))) return false;
+    if (_payView === 'unwatched' && !(isPaidEntry(r) && !(window.Screening && Screening.isWatched(r.id)))) return false;
     if (track &&!(r.category||'').toLowerCase().includes(track)) return false;
     if (q) {
       const haystack = [
@@ -486,7 +488,11 @@ function renderEntriesPage() {
   document.getElementById('entriesCount').textContent = `${total} result${total !== 1 ? 's' : ''} (${_allEntries.length} total)`;
 
   if (!slice.length) {
-    const emptyMsg = _payView === 'shortlisted'
+    const emptyMsg = _payView === 'watched'
+      ? '<h3>No films marked watched yet</h3><p>Tick “Watched” on a film after you finish it.</p>'
+      : _payView === 'unwatched'
+      ? '<h3>All paid films are watched</h3><p>Every paid entry has been marked as watched.</p>'
+      : _payView === 'shortlisted'
       ? '<h3>No shortlisted films yet</h3><p>Open the Paid tab and press ☆ Shortlist on the films that should go to the main jury.</p>'
       : _payView === 'unpaid'
       ? '<h3>No unpaid entries</h3><p>Applicants who start checkout but don\'t finish payment appear here.</p>'
