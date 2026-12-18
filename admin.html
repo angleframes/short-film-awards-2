@@ -191,8 +191,11 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
           <button type="button" role="tab" data-pay="paid" class="active" aria-selected="true" onclick="setPayView('paid')">Paid <span class="pay-tab-n" id="tabPaidN">0</span></button>
           <button type="button" role="tab" data-pay="unpaid" aria-selected="false" onclick="setPayView('unpaid')">Not Paid <span class="pay-tab-n" id="tabUnpaidN">0</span></button>
           <button type="button" role="tab" data-pay="all" aria-selected="false" onclick="setPayView('all')">All <span class="pay-tab-n" id="tabAllN">0</span></button>
+          <button type="button" role="tab" data-pay="unwatched" aria-selected="false" onclick="setPayView('unwatched')">Not watched <span class="pay-tab-n" id="tabUnwatchedN">0</span></button>
+          <button type="button" role="tab" data-pay="watched" aria-selected="false" onclick="setPayView('watched')">✓ Watched <span class="pay-tab-n" id="tabWatchedN">0</span></button>
           <button type="button" role="tab" data-pay="shortlisted" aria-selected="false" onclick="setPayView('shortlisted')">★ Shortlisted <span class="pay-tab-n" id="tabShortN">0</span></button>
         </div>
+        <div id="scrProgress"></div>
         <div id="juryPanel" hidden></div>
 
         <div class="search-bar" style="margin-top:6px;">
@@ -723,7 +726,7 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
 <script src="assets/js/receipt.js?v=1"></script>
 <script src="assets/js/receipts-admin.js?v=1"></script>
 <script src="assets/js/activity-admin.js?v=2"></script>
-<script src="assets/js/screening-admin.js?v=1"></script>
-<script src="assets/js/admin.js?v=25"></script>
+<script src="assets/js/screening-admin.js?v=2"></script>
+<script src="assets/js/admin.js?v=26"></script>
 <script src="assets/js/admin-recovery.js?v=1"></script>
 </html>
