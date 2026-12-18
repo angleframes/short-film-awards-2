@@ -10,8 +10,18 @@ window.Screening = (function () {
   var note = function (m, t) { if (window.UI && UI.toast) UI.toast(esc(m), t || 'success'); };
 
   var CSS = '.scr{display:flex;flex-direction:column;gap:6px;align-items:flex-start}' +
-    '.scr-w{display:inline-flex;align-items:center;gap:7px;font-size:.74rem;color:var(--mut,#aaa);cursor:pointer;white-space:nowrap;letter-spacing:0;text-transform:none}' +
-    '.scr-w.on{color:#fff}' +
+    'body label.scr-w{display:inline-flex !important;flex-direction:row !important;align-items:center;gap:8px;margin:0 !important;font-size:.78rem !important;color:#d6d6da !important;cursor:pointer;white-space:nowrap;letter-spacing:0 !important;text-transform:none !important;font-weight:500;user-select:none}' +
+    'body label.scr-w.on{color:#fff !important;font-weight:600}' +
+    'body .scr-w input[type=checkbox]{-webkit-appearance:none !important;appearance:none !important;flex:none;width:18px !important;height:18px !important;min-height:0 !important;padding:0 !important;margin:0 !important;border:1.5px solid #fff !important;border-radius:5px !important;background:transparent !important;box-shadow:none !important;display:grid;place-content:center;cursor:pointer;transition:background .15s}' +
+    'body .scr-w input[type=checkbox]::after{content:"";width:5px;height:9px;border:solid #000;border-width:0 2.2px 2.2px 0;transform:rotate(45deg) translate(-1px,-1px);opacity:0}' +
+    'body .scr-w input[type=checkbox]:checked{background:#fff !important}body .scr-w input[type=checkbox]:checked::after{opacity:1}' +
+    'body .scr-w input[type=checkbox]:focus-visible{outline:2px solid #fff;outline-offset:2px}body .scr-w input[type=checkbox]:disabled{opacity:.5}' +
+    '#scrProgress{margin:10px 0 4px;padding:14px 16px;border:1px solid rgba(255,255,255,.12);border-radius:14px;display:grid;gap:10px}' +
+    '#scrProgress .sp-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}' +
+    '#scrProgress .sp-t{font-size:.7rem;letter-spacing:2px;text-transform:uppercase;color:var(--mut,#aaa);margin-right:auto}' +
+    '#scrProgress .sp-n{font-size:.82rem;color:#d6d6da}#scrProgress .sp-n b{font-size:1.15rem;color:#fff;margin-right:4px}' +
+    '#scrProgress .sp-bar{height:6px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}' +
+    '#scrProgress .sp-bar i{display:block;height:100%;background:#fff;border-radius:99px;transition:width .3s}' +
     '.scr-sl{white-space:nowrap}.scr-sl.on{background:#fff !important;color:#000 !important;border-color:#fff !important}' +
     '#juryPanel{margin:0 0 16px;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:16px 18px}' +
     '#juryPanel h3{margin:0 0 4px;font-size:.78rem;letter-spacing:2px;text-transform:uppercase}' +
@@ -33,12 +43,24 @@ window.Screening = (function () {
     counts();
   }
   function isShortlisted(id) { return !!(map[id] && map[id].shortlisted); }
+  function isWatched(id) { return !!(map[id] && map[id].watched); }
   function counts() {
-    var el = document.getElementById('tabShortN');
-    if (!el || typeof _allEntries === 'undefined') return;
-    el.textContent = _allEntries.filter(function (r) { return isPaidEntry(r) && isShortlisted(r.id); }).length;
-    var w = document.getElementById('tabWatchedN');
-    if (w) w.textContent = _allEntries.filter(function (r) { return isPaidEntry(r) && map[r.id] && map[r.id].watched; }).length;
+    if (typeof _allEntries === 'undefined') return;
+    var paid = _allEntries.filter(isPaidEntry);
+    var watched = paid.filter(function (r) { return isWatched(r.id); }).length;
+    var left = paid.length - watched;
+    var sl = paid.filter(function (r) { return isShortlisted(r.id); }).length;
+    var set = function (id, v) { var e = document.getElementById(id); if (e) e.textContent = v; };
+    set('tabShortN', sl); set('tabWatchedN', watched); set('tabUnwatchedN', left);
+    var box = document.getElementById('scrProgress');
+    if (!box) return;
+    var pct = paid.length ? Math.round(watched * 100 / paid.length) : 0;
+    box.innerHTML = '<div class="sp-top"><span class="sp-t">Screening progress</span>' +
+      '<span class="sp-n"><b>' + watched + '</b>watched</span>' +
+      '<span class="sp-n"><b>' + left + '</b>left to watch</span>' +
+      '<span class="sp-n"><b>' + sl + '</b>shortlisted</span>' +
+      '<span class="sp-n">' + pct + '% of ' + paid.length + ' paid films</span></div>' +
+      '<div class="sp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + paid.length + '" aria-valuenow="' + watched + '"><i style="width:' + pct + '%"></i></div>';
   }
 
   function cellHtml(r) {
@@ -65,6 +87,7 @@ window.Screening = (function () {
     }
     map[id] = r.data; counts();
     if (field === 'shortlisted') { note(val ? 'Added to shortlist' : 'Removed from shortlist'); applyFilters(); }
+    else if (typeof _payView !== 'undefined' && (_payView === 'watched' || _payView === 'unwatched')) { var p = _page; applyFilters(); _page = p; renderEntriesPage(); }
     else if (el) { var l = el.closest('.scr-w'); if (l) l.classList.toggle('on', !!val); }
   }
 
@@ -139,5 +162,5 @@ window.Screening = (function () {
     } catch (e) { box.innerHTML = '<p class="muted-note">Could not load jury links. ' + esc(e.message || '') + '</p>'; }
   }
 
-  return { load: load, isShortlisted: isShortlisted, cellHtml: cellHtml, toggle: toggle, afterRender: afterRender, counts: counts };
+  return { load: load, isShortlisted: isShortlisted, isWatched: isWatched, cellHtml: cellHtml, toggle: toggle, afterRender: afterRender, counts: counts };
 })();
