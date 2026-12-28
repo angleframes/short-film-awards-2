@@ -514,14 +514,15 @@ function renderEntriesPage() {
       <td style="color:var(--mut);font-size:0.76rem;">${fmtDate(r.created_at)}</td>
       <td>
         <div style="font-weight:500;">${esc(r.applicant_name||'—')}</div>
-        <div style="color:var(--mut);font-size:0.73rem;">${esc(r.email||'')}</div>
+        <div style="color:var(--mut);font-size:0.73rem;overflow-wrap:anywhere;">${esc(r.email||'')}</div>
       </td>
-      <td style="font-weight:500;">${esc(r.film_name||'—')}</td>
+      <td style="font-weight:500;overflow-wrap:anywhere;min-width:120px;">${esc(r.film_name||'—')}${window.EntryTools ? EntryTools.nameFlag(r) : ''}</td>
       <td>${trackTag(r)}</td>
       <td>${payTag(r)}</td>
       <td>${window.Screening && isPaidEntry(r) ? Screening.cellHtml(r) : '<span style="color:var(--mut);font-size:.74rem;">—</span>'}</td>
       <td>
         <button class="btn-ghost btn-xs" onclick="openDrawer(${gIdx})">View Details</button>
+        ${window.EntryTools ? EntryTools.rowButtons(r) : ''}
         ${verifyBtnHtml(r)}
         ${window.Certs ? Certs.rowButtonsHtml(r) : ''}
         <button class="btn-ghost btn-xs btn-del" onclick="archiveEntry(${Number(r.id)}, ${jsArg(r.film_name)}, ${jsArg(r.applicant_name)})">Delete</button>
@@ -533,11 +534,12 @@ function renderEntriesPage() {
   cards.innerHTML = slice.map((r, i) => {
     const gIdx = start + i;
     return `<div class="entry-card">
-      <div class="ec-film">${esc(r.film_name||'—')}</div>
+      <div class="ec-film">${esc(r.film_name||'—')}${window.EntryTools ? EntryTools.nameFlag(r) : ''}</div>
       <div class="ec-meta">${esc(r.applicant_name||'—')} · ${fmtDate(r.created_at)}</div>
       ${window.Screening && isPaidEntry(r) ? '<div class="ec-row">' + Screening.cellHtml(r) + '</div>' : ''}
       <div class="ec-row">${trackTag(r)} ${payTag(r)}
         <button class="btn-ghost btn-xs" style="margin-left:auto;" onclick="openDrawer(${gIdx})">View Details</button>
+        ${window.EntryTools ? EntryTools.rowButtons(r) : ''}
         ${verifyBtnHtml(r)}
         ${window.Certs ? Certs.rowButtonsHtml(r) : ''}
         <button class="btn-ghost btn-xs btn-del" onclick="archiveEntry(${Number(r.id)}, ${jsArg(r.film_name)}, ${jsArg(r.applicant_name)})">Delete</button>
@@ -614,6 +616,10 @@ async function openDrawer(idx) {
 
   const pdfBtn = document.getElementById('entryModalPdfBtn');
   pdfBtn.onclick = () => exportSinglePdf(idx);
+  const edBtn = document.getElementById('entryModalEditBtn');
+  if (edBtn) edBtn.onclick = () => EntryTools.edit(r.id);
+  const plBtn = document.getElementById('entryModalPayBtn');
+  if (plBtn) { plBtn.hidden = isPaidEntry(r); plBtn.onclick = () => EntryTools.payLink(r.id); }
   const rcBtn = document.getElementById('entryModalReceiptBtn');
   if (rcBtn) {
     const paid = !!(window.SKReceipt && window.ReceiptsAdmin && SKReceipt.fromEntry(r));
