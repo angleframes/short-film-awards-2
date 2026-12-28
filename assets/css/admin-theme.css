@@ -474,3 +474,84 @@ body.sksfa-admin .em-overview-value { font-size: 15px; color: #f2f2f2; }
   body.sksfa-admin #receiptsAdmin .mg-list > *,
   body.sksfa-admin #tab-about .mg-list > * { margin: 0; }
 }
+
+/* checked boxes: admin.css forces a dark background on every input, which hid the black tick */
+body.sksfa-admin input[type="checkbox"]:checked, body.sksfa-admin input[type="radio"]:checked { background: #fff !important; border-color: #fff !important; }
+
+/* list rows never grow wider than their card */
+body.sksfa-admin .mg-list { grid-template-columns: minmax(0, 1fr); }
+
+/* ═════════════ Phones (v4, 2026-12-28) — nothing leaves the screen ═════════════ */
+/* 16px fields: anything smaller makes iPhone zoom in and push the page out of frame */
+@media (max-width: 640px), (hover: none) and (pointer: coarse) {
+  body.sksfa-admin input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+  body.sksfa-admin select, body.sksfa-admin textarea { font-size: 16px !important; }
+}
+@media (max-width: 640px) {
+  /* header: short status so it is never cut off */
+  body.sksfa-admin .topbar .top-badge { font-size: 0; letter-spacing: 0; gap: 0; max-width: none; height: 38px; padding: 0 12px; }
+  body.sksfa-admin .top-badge.is-open::after, body.sksfa-admin .top-badge.is-closed::after { font-size: 0.62rem; letter-spacing: 1px; margin-left: 8px; }
+  body.sksfa-admin .top-badge.is-open::after { content: "Reg. open"; }
+  body.sksfa-admin .top-badge.is-closed::after { content: "Reg. closed"; }
+  body.sksfa-admin .topbar .top-btn, body.sksfa-admin .topbar .user-chip { height: 38px; }
+  body.sksfa-admin .topbar .user-logout { width: 38px; height: 38px; }
+
+  /* entry filters: 3 × 2 grid, label over count, all six visible */
+  body.sksfa-admin .pay-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; border-radius: 18px; }
+  body.sksfa-admin .pay-tabs button { flex-direction: column; justify-content: center; gap: 3px; min-width: 0; min-height: 52px; padding: 6px 4px; border-radius: 14px; font-size: 12px; letter-spacing: 0; white-space: nowrap; }
+
+  /* entry cards */
+  body.sksfa-admin .entry-card .ec-film, body.sksfa-admin .entry-card .ec-meta { overflow-wrap: anywhere; }
+  body.sksfa-admin .entry-card .scr { flex: 1 1 100%; flex-direction: row; align-items: center; justify-content: space-between; }
+  body.sksfa-admin .entry-card .scr-w { min-height: 40px; }
+  body.sksfa-admin .ec-row > .btn-xs { flex: 1 1 calc(50% - 4px); }
+  body.sksfa-admin .eval-btn, body.sksfa-admin .copy-btn, body.sksfa-admin .btn-del { min-height: 40px; padding-left: 14px; padding-right: 14px; }
+
+  /* card headings: a long button drops under the title instead of squeezing it */
+  body.sksfa-admin .card-head { flex-wrap: wrap; }
+  body.sksfa-admin .card-head .sksfa-card-head-left { flex: 1 1 200px; min-width: 0; }
+
+  /* list rows */
+  body.sksfa-admin .mg-info b { white-space: normal; overflow-wrap: anywhere; }
+  body.sksfa-admin .mg-info small { overflow-wrap: anywhere; }
+  body.sksfa-admin .mg-info { flex-basis: 150px; }
+  body.sksfa-admin .gri-title { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+
+  /* video categories: buttons on their own line */
+  body.sksfa-admin #vcList > div { flex-wrap: wrap; }
+  body.sksfa-admin #vcList > div > span:nth-child(2) { flex: 1 1 calc(100% - 120px) !important; min-width: 0; }
+  body.sksfa-admin #vcList .btn-ghost { flex: 1 1 0; }
+  body.sksfa-admin .tmt-admin-title { white-space: normal; }
+
+  /* submission links */
+  body.sksfa-admin .link-card-header { flex-direction: column; align-items: stretch; gap: 12px; }
+  body.sksfa-admin .link-card-header > div:first-child { justify-content: space-between; }
+  body.sksfa-admin .link-card-label { min-width: 0; overflow-wrap: anywhere; }
+  body.sksfa-admin .link-card .badge { flex: none; }
+  body.sksfa-admin .link-card-actions > button { flex: 1 1 0; }
+}
+@media (max-width: 360px) {
+  body.sksfa-admin .topbar-inner { padding: 0 10px; gap: 5px; }
+  body.sksfa-admin .sksfa-logo { height: 26px; }
+  body.sksfa-admin .topbar .top-badge { padding: 0 9px; flex: none; }
+  body.sksfa-admin .top-badge.is-open::after, body.sksfa-admin .top-badge.is-closed::after { font-size: 0.56rem; letter-spacing: 0.4px; margin-left: 6px; }
+}
+/* one tick, not two, in the Watched box (sk-controls already draws it) */
+body.sksfa-admin .scr-w input[type="checkbox"]::after { content: none; }
+@media (max-width: 640px) {
+  body.sksfa-admin .pay-tabs { box-sizing: border-box; }
+  body.sksfa-admin select {
+    -webkit-appearance: none; appearance: none; border-radius: var(--r-ctl) !important; padding-right: 36px !important; text-overflow: ellipsis;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23fff' stroke-opacity='.7' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important; background-position: right 14px center !important; background-size: 12px !important;
+  }
+  body.sksfa-admin .btn-del { border-radius: 999px; justify-content: center; text-align: center; }
+}
+/* entries / gallery dropdowns: same rounded shape as the other fields, visible arrow */
+body.sksfa-admin .cselect-btn { border-radius: var(--r-ctl); }
+body.sksfa-admin .cselect-arrow { color: rgba(255,255,255,0.75); font-size: 13px; }
+@media (max-width: 640px) {
+  body.sksfa-admin div:has(> #vcNewName) { flex-wrap: wrap; }
+  body.sksfa-admin #vcNewName { flex: 1 1 100% !important; margin-bottom: 0; }
+  body.sksfa-admin #vcNewIcon { flex: 1 1 96px; margin-bottom: 0; }
+}
