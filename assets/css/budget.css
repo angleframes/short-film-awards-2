@@ -421,12 +421,14 @@ button.bud-chip:hover { transform: translateY(-1px); }
   .bud-wrap { padding: 0 16px calc(150px + env(safe-area-inset-bottom)); }
   .bud-head { flex-wrap: wrap; padding: 14px 0 6px; gap: 10px; }
   .bud-logo { height: 34px; }
-  .bud-head-actions { gap: 8px; }
   .bud-head-actions .bud-btn span { display: none; }
   .bud-head-actions .bud-btn { width: 44px; height: 44px; padding: 0; }
   .bud-head-actions .bud-btn.sm span { display: inline; max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
   .bud-head-actions .bud-btn.sm { width: auto; height: 44px; padding: 0 14px; }
-  .bud-sync { order: 10; width: 100%; justify-content: center; height: 30px; }
+  /* logo and buttons share one line; the sync status sits under them */
+  .bud-head { padding-bottom: 46px; }
+  .bud-head-actions { flex-wrap: nowrap; gap: 6px; }
+  .bud-sync { position: absolute; left: 0; right: 0; bottom: 6px; justify-content: center; height: 30px; }
   .bud-hero { padding: 18px 0 20px; }
   .bud-cards, .bud-cards.n3 { gap: 10px; margin-bottom: 26px; }
   .bud-card { padding: 16px; border-radius: 16px; }
@@ -486,4 +488,14 @@ button.bud-chip:hover { transform: translateY(-1px); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+@media (max-width: 360px) {
+  .bud-logo { height: 26px; }
+  .bud-card { padding: 14px 12px; }
+  .bud-card-label { letter-spacing: 1px; gap: 6px; }
+  .bud-card-val { font-size: 1.08rem; }
+  .bud-head-actions .bud-btn { width: 40px; height: 40px; }
+  .bud-head-actions .bud-btn.sm { height: 40px; padding: 0 10px; }
+  .bud-head-actions .bud-btn.sm span { max-width: 80px; }
 }
