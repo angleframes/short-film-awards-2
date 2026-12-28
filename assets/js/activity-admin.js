@@ -18,7 +18,7 @@ window.ActivityAdmin = (function () {
     '#activityAdmin .aa-card span{font-size:.64rem;letter-spacing:1.6px;text-transform:uppercase;color:rgba(255,255,255,.5);font-weight:700}' +
     '#activityAdmin .aa-card small{display:block;color:rgba(255,255,255,.5);font-size:.74rem;margin-top:4px}' +
     '#activityAdmin .aa-card.hero{background:#fff;color:#000;border-color:#fff}#activityAdmin .aa-card.hero span,#activityAdmin .aa-card.hero small{color:rgba(0,0,0,.55)}' +
-    '#activityAdmin .aa-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:14px}' +
+    '#activityAdmin .aa-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:14px;margin-top:14px}' +
     '#activityAdmin .aa-box{border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:16px}' +
     '#activityAdmin .aa-box h3{margin:0 0 12px;font-size:.7rem;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.7)}' +
     '#activityAdmin .aa-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:.84rem}' +
@@ -27,7 +27,7 @@ window.ActivityAdmin = (function () {
     '#activityAdmin .aa-funnel .aa-row{grid-template-columns:minmax(0,1fr) auto auto}#activityAdmin .aa-funnel em{font-style:normal;color:rgba(255,255,255,.5);min-width:44px;text-align:right}' +
     '#activityAdmin .aa-chart svg{width:100%;height:190px;display:block}#activityAdmin .aa-legend{display:flex;gap:14px;font-size:.72rem;color:rgba(255,255,255,.6);margin-top:8px}' +
     '#activityAdmin .aa-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}' +
-    '#activityAdmin .aa-recent .aa-row{grid-template-columns:110px minmax(0,1fr) auto}#activityAdmin .aa-muted{color:rgba(255,255,255,.5);font-size:.8rem}' +
+    '#activityAdmin .aa-recent .aa-row{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}#activityAdmin .aa-recent .aa-row span:nth-child(2){grid-column:1/-1;grid-row:1;white-space:normal;overflow-wrap:anywhere}#activityAdmin .aa-muted{color:rgba(255,255,255,.5);font-size:.8rem}' +
     '#activityAdmin .aa-note{font-size:.76rem;color:rgba(255,255,255,.5);margin:14px 0 0}';
 
   function card(label, value, sub, hero, kind) {
@@ -49,10 +49,9 @@ window.ActivityAdmin = (function () {
       if (d.purchases) bars += '<circle cx="' + (x + bw / 2).toFixed(1) + '" cy="8" r="4" fill="#fff"><title>' + d.purchases + ' paid</title></circle>';
     });
     var first = daily[0].day.slice(5), lastD = daily[daily.length - 1].day.slice(5);
-    return '<svg viewBox="0 0 ' + W + ' ' + (H + 18) + '" preserveAspectRatio="none" role="img" aria-label="Daily page views and visitors">' + bars +
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="Daily page views and visitors">' + bars +
       '<polyline points="' + pts.join(' ') + '" fill="none" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/>' +
-      '<text x="0" y="' + (H + 15) + '" fill="rgba(255,255,255,.5)" font-size="11">' + first + '</text>' +
-      '<text x="' + W + '" y="' + (H + 15) + '" fill="rgba(255,255,255,.5)" font-size="11" text-anchor="end">' + lastD + '</text></svg>' +
+      '</svg><div class="aa-axis"><span>' + first + '</span><span>' + lastD + '</span></div>' +
       '<div class="aa-legend"><span><i style="background:rgba(255,255,255,.28)"></i>Page views</span><span><i style="background:#fff;height:2px;vertical-align:3px"></i>Visitors</span><span><i style="background:#fff;border-radius:50%"></i>Paid that day</span></div>';
   }
 
@@ -135,7 +134,22 @@ window.ActivityAdmin = (function () {
     '.aa-st{font-size:.68rem;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.25);white-space:nowrap}' +
     '.aa-st.paid{background:#fff;color:#000;border-color:#fff}.aa-st.np{border-style:dashed}' +
     '#activityAdmin button.aa-card{font:inherit;color:inherit;text-align:left;cursor:pointer;transition:border-color .2s,transform .2s}' +
-    '#activityAdmin button.aa-card:hover{border-color:rgba(255,255,255,.35);transform:translateY(-2px)}#activityAdmin .aa-more{display:block;font-style:normal;font-size:.68rem;margin-top:8px;opacity:.55}';
+    '#activityAdmin button.aa-card:hover{border-color:rgba(255,255,255,.35);transform:translateY(-2px)}#activityAdmin .aa-more{display:block;font-style:normal;font-size:.68rem;margin-top:8px;opacity:.55}' +
+    '#activityAdmin .aa-axis{display:flex;justify-content:space-between;font-size:.68rem;color:rgba(255,255,255,.5);margin-top:4px}' +
+    '.aa-ov{grid-template-columns:minmax(0,1fr)}' +
+    /* phones: two-up cards, full-screen list, each table row becomes a labelled card */
+    '@media (max-width:640px){' +
+      '#activityAdmin .aa-pills{width:100%;display:grid;grid-template-columns:auto 1fr 1fr 1fr}#activityAdmin .aa-pills button{height:40px;padding:0 6px;font-size:.72rem;white-space:nowrap}' +
+      '#activityAdmin .aa-cards{grid-template-columns:1fr 1fr;gap:8px}#activityAdmin .aa-card{padding:12px;min-width:0}#activityAdmin .aa-card span{letter-spacing:.8px;font-size:.6rem}#activityAdmin .aa-card b{font-size:1.3rem}' +
+      '#activityAdmin .aa-box{padding:14px;min-width:0}#activityAdmin .aa-chart svg{height:150px}' +
+      '.aa-ov{padding:0;place-items:stretch}.aa-modal{max-height:none;height:100vh;height:100dvh;border-radius:0;border:0}' +
+      '.aa-mh{padding:14px 14px 8px}.aa-mh>div{min-width:0}.aa-mh h2{font-size:.95rem}.aa-mh .btn-ghost{flex:none}.aa-tools{padding:4px 14px 10px}.aa-tools input{flex:1 1 100%;height:44px}.aa-tools .cnt{flex:1}' +
+      '.aa-tw{padding:0 14px calc(20px + env(safe-area-inset-bottom));overscroll-behavior:contain}.aa-t.aa-t.aa-t{display:block;min-width:0}.aa-t tbody{display:block}.aa-t thead{display:none}' +
+      '.aa-t tr{display:block;border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:8px 12px;margin-bottom:10px;background:rgba(255,255,255,.03)}' +
+      '.aa-t td,.aa-t td.nw{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;align-items:baseline;max-width:none;padding:5px 0;border:0;white-space:normal}.aa-t td.aa-muted{display:none}' +
+      '.aa-t td>*{min-width:0;overflow-wrap:anywhere}.aa-t td::before{content:attr(data-l);font-size:.6rem;letter-spacing:.8px;text-transform:uppercase;color:rgba(255,255,255,.45);font-weight:700}' +
+      '.aa-t td.aa-ph{grid-template-columns:84px auto 1fr;align-items:center}.aa-ph .wa{justify-self:start;padding:8px 12px}.aa-t .aa-st{justify-self:start}' +
+    '}@media (max-width:360px){.aa-t td.aa-ph{grid-template-columns:84px minmax(0,1fr)}.aa-ph .wa{grid-column:2;overflow-wrap:normal}#activityAdmin .aa-pills{grid-template-columns:1fr 1fr}#activityAdmin .aa-recent .aa-row span{white-space:normal}}';
 
   function cell(v, type) {
     if (v == null || v === '') return '<td class="aa-muted">—</td>';
@@ -158,7 +172,6 @@ window.ActivityAdmin = (function () {
   }
   async function openList(kind) {
     var K = KINDS[kind]; if (!K) return;
-    if (!document.getElementById('aaLCss')) { var st = document.createElement('style'); st.id = 'aaLCss'; st.textContent = LCSS; document.head.appendChild(st); }
     var ov = document.createElement('div'); ov.className = 'aa-ov';
     var range = days === 1 ? 'Today' : 'Last ' + days + ' days';
     ov.innerHTML = '<div class="aa-modal" role="dialog" aria-modal="true" aria-label="' + esc(K.title) + '"><div class="aa-mh"><div><h2>' + esc(K.title) + ' · ' + esc(range) + '</h2><p>' + esc(K.sub) + '</p></div>' +
@@ -187,7 +200,7 @@ window.ActivityAdmin = (function () {
       cnt.textContent = list.length + (list.length === rows.length ? ' rows' : ' of ' + rows.length);
       box.innerHTML = !list.length ? '<p class="muted-note">Nothing here yet.</p>' :
         '<table class="aa-t"><thead><tr>' + K.cols.map(function (c) { return '<th>' + esc(c[1]) + '</th>'; }).join('') + '</tr></thead><tbody>' +
-        list.map(function (row) { return '<tr>' + K.cols.map(function (c) { return cell(row[c[0]], c[2]); }).join('') + '</tr>'; }).join('') + '</tbody></table>';
+        list.map(function (row) { return '<tr>' + K.cols.map(function (c) { return cell(row[c[0]], c[2]).replace('<td', '<td data-l="' + esc(c[1]) + '"'); }).join('') + '</tr>'; }).join('') + '</tbody></table>';
     }
     q.addEventListener('input', draw);
     ov.querySelector('[data-csv]').onclick = function () { csv(K.cols, rows, 'ssfa-' + kind + '-' + new Date().toISOString().slice(0, 10)); };
@@ -197,7 +210,7 @@ window.ActivityAdmin = (function () {
   async function load() {
     var root = document.getElementById('activityAdmin');
     if (!root || busy) return;
-    if (!document.getElementById('aaCss')) { var st = document.createElement('style'); st.id = 'aaCss'; st.textContent = CSS; document.head.appendChild(st); }
+    if (!document.getElementById('aaCss')) { var st = document.createElement('style'); st.id = 'aaCss'; st.textContent = CSS + LCSS; document.head.appendChild(st); }
     busy = true;
     if (!root.innerHTML.trim() || root.querySelector('.muted-note')) root.innerHTML = '<p class="muted-note">Loading…</p>';
     try {
