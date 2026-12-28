@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>/* never inside another site's frame */
+if (window.top !== window.self) { document.documentElement.style.display = 'none'; try { window.top.location = window.self.location.href; } catch (e) {} }</script>
+<script>/* take the private token out of the address bar before any analytics script can read the URL */
+(function () {
+  try {
+    var t = location.hash.slice(1);
+    if (t) { sessionStorage.setItem('sk-pay', t); }
+    window.SK_PAY_TOKEN = t || sessionStorage.getItem('sk-pay') || '';
+  } catch (e) { window.SK_PAY_TOKEN = location.hash.slice(1); }
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#060608">
+<title>Complete your payment | Sharankrishna Short Film Awards</title>
+<meta name="description" content="Complete the entry fee for your film.">
+<meta property="og:title" content="Complete your film entry">
+<meta property="og:description" content="Sharankrishna Short Film Awards — pay the entry fee securely through Cashfree.">
+<link rel="icon" type="image/png" href="/Favicon.png">
+<link rel="dns-prefetch" href="https://sdk.cashfree.com">
+<link rel="stylesheet" href="/assets/css/ui-components.css">
+<link rel="stylesheet" href="/assets/css/paid-downloads.css?v=2">
+<script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1143565798427974');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1143565798427974&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
+<script src="/assets/js/track.js?v=3" defer></script>
+</head>
+<body class="pd">
+<header class="pd-top">
+  <span class="pd-brand"><img src="/assets/img/logo-377.webp" srcset="/assets/img/logo-189.webp 189w, /assets/img/logo-377.webp 377w" sizes="140px" alt="Sharankrishna Short Film Awards" width="140" height="42" style="height:auto"></span>
+  <span class="pd-mini">Entry payment</span>
+</header>
+<main id="pdApp"><div class="pd-state"><p class="pd-muted">Loading…</p></div></main>
+<footer class="pd-foot">Secure payments by Cashfree · <a href="/refund.html">Refund policy</a> · <a href="/terms.html">Terms</a> · <a href="mailto:sharankrishnashortfilmawards@gmail.com">Help</a></footer>
+<script src="/assets/js/ui-components.js"></script>
+<script src="/assets/js/entry-pay.js?v=1"></script>
+</body>
+</html>
