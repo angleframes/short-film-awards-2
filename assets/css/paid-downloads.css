@@ -210,7 +210,7 @@ textarea.pd-in { min-height: 96px; resize: vertical; }
 .pd-modal h2 { margin: 0 0 16px; font-size: 1.1rem; }
 .pd-modal .pda-btns { justify-content: flex-end; margin-top: 18px; }
 
-@media (max-width: 1080px) { .pda-grid { grid-template-columns: 1fr; } .pda-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 1080px) { .pda-grid { grid-template-columns: minmax(0, 1fr); } .pda-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 620px) {
   .pda { padding: 0 14px 50px; }
   .pda-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -222,3 +222,13 @@ textarea.pd-in { min-height: 96px; resize: vertical; }
 /* Angle Frames brand on the public download page */
 .pd-brand img { height: auto; width: 120px; }
 @media (max-width: 860px) { .pd-top .pd-brand img { width: 100px; height: auto; } }
+
+/* admin on phones: 16px fields so iPhone does not zoom in; nothing wider than the card */
+@media (max-width: 620px) {
+  .pda-form, .pda-docs, .pda-doc { grid-template-columns: minmax(0, 1fr); }
+  .pda-doc-top > :first-child, .pda-nums div { min-width: 0; }
+  .pda-doc .pd-pill { flex: none; }
+  .pda-form .pd-in, .pda-doc .pd-in, .pd-modal .pd-in, #pdaQ.pd-in { font-size: 16px !important; min-width: 0; }
+  .pda-default .pd-field { min-width: 0; }
+}
+@media (max-width: 360px) { .pda-nums { gap: 6px; } .pda-nums div { padding: 9px 8px; } .pda-nums .pd-mini { font-size: .54rem; letter-spacing: .4px; } }
