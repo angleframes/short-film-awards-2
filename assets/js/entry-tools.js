@@ -28,7 +28,7 @@ window.EntryTools = (function () {
     '.et-tip{margin:6px 0 0;font-size:.76rem;line-height:1.5;color:rgba(255,255,255,.7)}.et-err{color:#ff8f86;font-size:.82rem;margin:0;flex:1 1 180px}' +
     '.et-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-end;padding:14px 22px calc(16px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.08)}' +
     '.et-note{border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:11px 13px;font-size:.82rem;line-height:1.55;color:#e6e6ea;margin:0 0 14px;overflow-wrap:anywhere}' +
-    '.et-days{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 16px}.et-days button{height:42px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:transparent;color:rgba(255,255,255,.75);font:inherit;font-size:.8rem;font-weight:600;cursor:pointer}.et-days button[aria-pressed=true]{background:#fff;color:#000;border-color:#fff}.et-days button:focus-visible{outline:2px solid #fff;outline-offset:2px}' +
+    '.et-days{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 16px}.et-two{grid-template-columns:repeat(2,minmax(0,1fr));margin:0}.et-days button{height:42px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:transparent;color:rgba(255,255,255,.75);font:inherit;font-size:.8rem;font-weight:600;cursor:pointer}.et-days button[aria-pressed=true]{background:#fff;color:#000;border-color:#fff}.et-days button:focus-visible{outline:2px solid #fff;outline-offset:2px}' +
     '.et-link{font:12px/1.5 ui-monospace,Menlo,monospace;color:#ddd;border:1px dashed rgba(255,255,255,.25);border-radius:12px;padding:11px 13px;margin:0 0 12px;overflow-wrap:anywhere;user-select:all}' +
     '.et-acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.et-acts>*{display:flex !important;align-items:center;justify-content:center;text-decoration:none;min-width:0}' +
     '.et-box .btn,.et-box .btn-ghost{justify-content:center;text-align:center}' +
@@ -55,10 +55,13 @@ window.EntryTools = (function () {
   /* ───────── edit details ───────── */
   function edit(id) {
     var r = byId(id); if (!r) return;
-    var groups = [], saving = false;
+    var groups = [], saving = false, wasCampus = /campus/i.test(r.category || '');
+    var TRACK = '<div class="et-f" style="margin-bottom:12px"><label id="etTrackL">Track</label><div class="et-days et-two" role="group" aria-labelledby="etTrackL">' +
+      ['General', 'Campus'].map(function (t) { return '<button type="button" data-t="' + t + '" aria-pressed="' + ((t === 'Campus') === wasCampus) + '">' + t + '</button>'; }).join('') +
+      '</div><input type="hidden" data-k="category" value="' + h(r.category) + '"><p class="et-tip" data-ttip hidden></p></div>';
     FIELDS.forEach(function (f) { if (groups.indexOf(f[2]) < 0) groups.push(f[2]); });
     var body = groups.map(function (g) {
-      return '<div class="et-g">' + h(g) + '</div><div class="et-grid">' + FIELDS.filter(function (f) { return f[2] === g; }).map(function (f) {
+      return '<div class="et-g">' + h(g) + '</div>' + (g === 'Film' ? TRACK : '') + '<div class="et-grid">' + FIELDS.filter(function (f) { return f[2] === g; }).map(function (f) {
         return '<div class="et-f' + (f[3] ? ' w' : '') + '"><label for="et_' + f[0] + '">' + h(f[1]) + (CERT[f[0]] ? ' <span style="opacity:.6">· printed on certificate</span>' : '') + '</label>' +
           '<input id="et_' + f[0] + '" data-k="' + f[0] + '" type="text"' + (f[0] === 'email' ? ' inputmode="email"' : f[0] === 'phone' ? ' inputmode="tel"' : f[0] === 'film_link' ? ' inputmode="url"' : '') +
           ' maxlength="500" autocomplete="off" value="' + h(r[f[0]]) + '">' + (f[0] === 'film_name' ? '<p class="et-tip" data-tip hidden></p>' : '') + '</div>';
@@ -79,6 +82,16 @@ window.EntryTools = (function () {
     var err = ov.querySelector('.et-err'), save = ov.querySelector('[data-s]'), name = ov.querySelector('#et_film_name'), tip = ov.querySelector('[data-tip]');
     function check() { tip.hidden = !looksLikeLink(name.value); tip.textContent = 'This is a link, not a film name. Type the real name — it is printed on the certificate.'; }
     name.addEventListener('input', check); check();
+    var track = ov.querySelector('[data-k=category]'), ttip = ov.querySelector('[data-ttip]');
+    ov.querySelectorAll('[data-t]').forEach(function (b) {
+      b.onclick = function () {
+        var campus = b.dataset.t === 'Campus';
+        track.value = campus === wasCampus && r.category ? r.category : b.dataset.t; // picking the saved track again is not a change
+        ov.querySelectorAll('[data-t]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+        ttip.hidden = campus === wasCampus || (campus && !!r.campus_proof_id);
+        ttip.textContent = campus ? 'No student proof document is attached to this entry. Check that the applicant is a student before you save.' : 'This entry will no longer compete for Best Campus Film.';
+      };
+    });
     ov.querySelector('[data-c]').onclick = ov.tryClose;
     ov.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.matches('[data-k]')) save.click(); });
     save.onclick = async function () {
@@ -91,12 +104,17 @@ window.EntryTools = (function () {
       saving = true; save.disabled = true; save.textContent = 'Saving…';
       try {
         var old = Object.assign({}, r);
+        if (wasCampus && ch.category === 'General') {
+          var aw = await sb.from('award_evaluations').select('id, status').eq('entry_id', r.id).eq('award_category', 'best_campus_film').neq('status', 'not_reviewed');
+          if (aw.error) throw aw.error;
+          if (aw.data && aw.data.length) throw new Error('this film is in the Best Campus Film award list. Remove it from that award first.');
+        }
         var res = await sb.from('film_entries').update(ch).eq('id', r.id).select('id');
         if (res.error) throw res.error;
         if (!res.data || !res.data.length) throw new Error('Nothing was saved. Please sign in again.');
         Object.assign(r, ch);
         var awardsOk = await syncAwards(r, old, ch);
-        saving = false; ov.close(); refresh(r.id);
+        saving = false; ov.close(); updatePaidCounters(); refresh(r.id);
         toast(awardsOk ? 'Details saved. Certificates now use them.' : 'Details saved, but an award record still has the old name. Open the entry and set that award again.', awardsOk ? 'ok' : 'err');
       } catch (e) {
         saving = false; save.disabled = false; save.textContent = 'Save changes'; err.textContent = 'Could not save: ' + (e.message || 'error');
