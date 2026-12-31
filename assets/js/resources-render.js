@@ -18,19 +18,26 @@
         <p class="rs-card-text">${g.text}</p></li>`).join('');
   }
 
-  // Admin → Updates stores an Instagram post as an update whose text is just the post link → 'p/CODE' or 'reel/CODE'
-  function instagramPath(url) {
-    const m = /^https?:\/\/(?:www\.|m\.)?instagram\.com\/(?:[\w.]+\/)?(p|reels?|tv)\/([\w-]{5,40})\/?(?:[?#]\S*)?$/i.exec(String(url || '').trim());
-    return m ? (m[1].toLowerCase() === 'reels' ? 'reel' : m[1].toLowerCase()) + '/' + m[2] : '';
+  // Admin → Updates stores an Instagram post as an update whose text is: post link, poster image URL, then an optional
+  // description, one per line. Posts without a poster are not shown yet.
+  const POSTERS = 'https://flwlbraeyyrofkhxnvwt.supabase.co/storage/v1/object/public/gallery/';
+  function instagramPost(u) {
+    const [link, image = '', ...rest] = String(u.text || '').trim().split('\n').map(x => x.trim());
+    const m = /^https:\/\/www\.instagram\.com\/(?:p|reel|tv)\/[\w-]{5,40}\/$/.test(link);
+    return m ? { link, image: image.startsWith(POSTERS) ? image : '', title: u.title || 'Instagram post', text: rest.join('\n').trim() } : null;
   }
   function instagramHtml(list) {
-    return (list || []).map(u => instagramPath(u.text)).filter((p, i, all) => p && all.indexOf(p) === i).slice(0, 9).map(p =>
-      `<iframe class="rs-ig-post" src="https://www.instagram.com/${p}/embed/" title="Instagram post" loading="lazy" allowfullscreen allow="encrypted-media; picture-in-picture"></iframe>`).join('');
+    const posts = (list || []).map(instagramPost).filter(p => p && p.image).slice(0, 9);
+    if (!posts.length) return '';
+    const [a, ...more] = posts, open = p => `href="${esc(p.link)}" target="_blank" rel="noopener noreferrer"`;
+    return `<a class="rs-ig-lead" ${open(a)}><img src="${esc(a.image)}" alt="" loading="lazy" decoding="async">
+        <span class="rs-ig-copy"><strong>${esc(a.title)}</strong>${a.text ? `<span class="rs-ig-text">${esc(a.text)}</span>` : ''}<span class="rs-ig-btn">View on Instagram</span></span></a>` +
+      (more.length ? `<div class="rs-ig-row">${more.map(p => `<a class="rs-ig-card" ${open(p)}><img src="${esc(p.image)}" alt="" loading="lazy" decoding="async"><span>${esc(p.title)}</span></a>`).join('')}</div>` : '');
   }
 
   // updates: [{ date, title, text }] — same badge rules as the former homepage feed
   function updatesHtml(list) {
-    list = (list || []).filter(u => !instagramPath(u.text)); // Instagram posts get their own block below the updates
+    list = (list || []).filter(u => !instagramPost(u)); // Instagram posts get their own block below the updates
     if (!list || !list.length) return '<div class="rs-note"><p>No festival updates yet. New announcements will appear here soon.</p></div>';
     const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     return list.map(u => {
