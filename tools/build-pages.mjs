@@ -109,7 +109,7 @@ ${JSON.stringify(ld, null, 2)}
     <link rel="preconnect" href="https://flwlbraeyyrofkhxnvwt.supabase.co">
     <script src="/assets/js/config.js?v=10"></script>
     <link rel="stylesheet" href="/assets/css/site.css?v=41">
-    <link rel="stylesheet" href="/assets/css/resources.css?v=4">
+    <link rel="stylesheet" href="/assets/css/resources.css?v=5">
     <!-- Meta Pixel Code -->
     <script>
     !function(f,b,e,v,n,t,s)
@@ -148,8 +148,8 @@ ${p.body}
     <div id="siteFooter"></div>
     <script src="/assets/js/site-chrome.js?v=3"></script>${p.live ? `
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-    <script src="/assets/js/resources-render.js?v=3" defer></script>` : ''}
-    <script src="/assets/js/resources.js?v=4" defer></script>${p.key === 'jury' ? `
+    <script src="/assets/js/resources-render.js?v=4" defer></script>` : ''}
+    <script src="/assets/js/resources.js?v=5" defer></script>${p.key === 'jury' ? `
     <script src="/assets/js/jury-profile.js?v=1" defer></script>` : ''}
 </body>
 </html>
@@ -192,7 +192,12 @@ const PAGES = [
   { ...RES, key: 'festival-updates', path: '/festival-updates', file: 'festival-updates.html', h1: 'Festival Updates', lead: lead.updates, live: true,
     title: 'Festival Updates | Sharankrishna Short Film Awards',
     desc: 'Latest announcements, deadlines and news from Sharankrishna Short Film Awards, the Kerala-based short film competition welcoming eligible filmmakers worldwide.',
-    body: `<div class="rs-updates" id="updatesListContainer">${updatesHtml(updates)}</div>` },
+    body: `<div class="rs-updates" id="updatesListContainer">${updatesHtml(updates)}</div>
+<section class="rs-ig" aria-labelledby="igHeading">
+  <div class="rs-ig-head"><h2 class="rs-ig-title" id="igHeading">From our Instagram</h2><a class="rs-ig-follow" href="https://www.instagram.com/sharankrishna_shortfilm_awards/" target="_blank" rel="noopener noreferrer">Follow us <span aria-hidden="true">&#8599;</span></a></div>
+  <div class="rs-ig-grid" id="igPosts" hidden></div>
+  <iframe class="rs-ig-profile" src="https://www.instagram.com/sharankrishna_shortfilm_awards/embed/" title="Latest posts from Sharankrishna Short Film Awards on Instagram" loading="lazy"></iframe>
+</section>` },
   { ...RES, key: 'jury', path: '/jury', file: 'jury.html', h1: 'Jury Panel', lead: lead.jury, live: true,
     title: 'Jury | Sharankrishna International Short Film Awards 2026',
     desc: 'Meet the jury of Sharankrishna International Short Film Awards and discover the filmmakers and industry professionals evaluating the official entries.',
