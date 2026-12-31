@@ -158,7 +158,7 @@
     </script>
 
     <link rel="stylesheet" href="assets/css/ui-components.css">
-    <link rel="stylesheet" href="assets/css/site.css?v=41">
+    <link rel="stylesheet" href="assets/css/site.css?v=42">
     <link rel="stylesheet" href="assets/css/payment-ui.css?v=2">
     <link rel="stylesheet" href="assets/css/sponsors.css?v=1">
 <!-- Meta Pixel Code -->
@@ -230,13 +230,14 @@ src="https://www.facebook.com/tr?id=1143565798427974&ev=PageView&noscript=1"
             <div class="countdown-dashboard-container scroll-reveal delay-3">
                 <div class="countdown-card-block glow-card">
                     <span class="edge-light"></span>
-                    <div class="countdown-title-tag">Submission Deadline</div>
+                    <div class="countdown-title-tag" id="deadlineTag">Submission Deadline</div>
                     <div class="countdown-timer-digits-row" id="deadlineCountdown">
                         <div class="time-unit-slot"><span class="time-number" id="d-days">00</span><span class="time-label">Days</span></div>
                         <div class="time-unit-slot"><span class="time-number" id="d-hours">00</span><span class="time-label">Hrs</span></div>
                         <div class="time-unit-slot"><span class="time-number" id="d-mins">00</span><span class="time-label">Mins</span></div>
                         <div class="time-unit-slot"><span class="time-number" id="d-secs">00</span><span class="time-label">Secs</span></div>
                     </div>
+                    <div class="deadline-wrap"><strong>That&rsquo;s a wrap.</strong><span>Thank you for every film.</span></div>
                 </div>
                 <div class="countdown-card-block glow-card">
                     <span class="edge-light"></span>
@@ -265,7 +266,7 @@ src="https://www.facebook.com/tr?id=1143565798427974&ev=PageView&noscript=1"
             <div class="ribbon-item">
                 <span class="ribbon-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8 14h3"/></svg></span>
                 <div class="ribbon-text">
-                    <span class="ribbon-label">Submission Deadline</span>
+                    <span class="ribbon-label" id="ribbonDeadlineLabel">Submission Deadline</span>
                     <span class="ribbon-value" id="labelDeadlineDate">31 Dec 2026</span>
                 </div>
             </div>
@@ -530,7 +531,7 @@ src="https://www.facebook.com/tr?id=1143565798427974&ev=PageView&noscript=1"
         <div class="submit-cta__inner">
             <span class="section-eyebrow scroll-reveal" id="ctaEyebrow">Submissions Open</span>
             <h2 class="section-heading scroll-reveal delay-1" id="submitCtaHeading"><span class="shiny-text">Your Story Deserves<br>the Screen.</span></h2>
-            <p class="submit-cta__lead scroll-reveal delay-2">Don't leave your film unseen. Submit your short film to the Sharankrishna Short Film Awards 2026 and put your work in front of an official festival jury.</p>
+            <p class="submit-cta__lead scroll-reveal delay-2" id="ctaLead">Don't leave your film unseen. Submit your short film to the Sharankrishna Short Film Awards 2026 and put your work in front of an official festival jury.</p>
 
             <p class="submit-cta__kicker scroll-reveal delay-2" id="ctaKicker">Entries are open across</p>
             <dl class="submit-cta__facts scroll-reveal delay-3">
@@ -653,7 +654,7 @@ src="https://www.facebook.com/tr?id=1143565798427974&ev=PageView&noscript=1"
                 <div class="ix-card glow-card">
                     <span class="edge-light"></span>
                     <span class="ix-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8 14h3"/></svg></span>
-                    <h3 class="ix-card-title">Submissions Close</h3>
+                    <h3 class="ix-card-title" id="datesDeadlineTitle">Submissions Close</h3>
                     <p class="ix-card-text"><span class="ix-date" id="datesDeadline">31 December 2026</span></p>
                 </div>
                 <div class="ix-card glow-card">
@@ -676,8 +677,8 @@ src="https://www.facebook.com/tr?id=1143565798427974&ev=PageView&noscript=1"
     <!-- ===== REGISTRATION SECTION ===== -->
     <section id="section-registration" class="page-section">
         <div class="section-inner" style="text-align:center;">
-            <span class="section-eyebrow scroll-reveal">Enter the Competition</span>
-            <h2 class="section-heading scroll-reveal delay-1"><span class="shiny-text">Registration</span></h2>
+            <span class="section-eyebrow scroll-reveal" id="regEyebrow">Enter the Competition</span>
+            <h2 class="section-heading scroll-reveal delay-1" id="regHeading"><span class="shiny-text">Registration</span></h2>
 
             <div class="portal-form-wrapper scroll-reveal-scale delay-2">
                 <div class="portal-glass-card glow-card" id="registrationCardContent">
@@ -979,7 +980,7 @@ src="https://www.facebook.com/tr?id=1143565798427974&ev=PageView&noscript=1"
     <script src="assets/js/jury-profile.js?v=1"></script>
     <script src="assets/js/receipt.js?v=1"></script>
     <script src="assets/js/payment-ui.js?v=5"></script>
-    <script src="assets/js/site.js?v=46"></script>
+    <script src="assets/js/site.js?v=47"></script>
     <script src="assets/js/tap-color.js?v=2"></script>
     <script src="assets/js/sponsors.js?v=1"></script>
 </body>
