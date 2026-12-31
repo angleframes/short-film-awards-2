@@ -24,6 +24,15 @@
     });
   }
 
+  // Instagram's own embeds report their height; size each frame to fit
+  window.addEventListener('message', e => {
+    if (e.origin !== 'https://www.instagram.com') return;
+    let d = e.data; try { if (typeof d === 'string') d = JSON.parse(d); } catch (_) { return; }
+    const h = d && d.type === 'MEASURE' && d.details && Number(d.details.height);
+    if (!(h > 100 && h < 2000)) return;
+    document.querySelectorAll('.rs-ig iframe').forEach(f => { if (f.contentWindow === e.source) f.style.height = Math.ceil(h) + 'px'; });
+  });
+
   // live refresh of the data-driven sections (pre-rendered HTML stays if anything fails)
   const R = window.SKResources;
   if (!R) return;
@@ -33,7 +42,11 @@
   const sb = window.supabase.createClient(SUPA_URL, SUPA_ANON);
   const upd = $('updatesListContainer');
   if (upd) sb.from('updates_feed').select('date_label,title,body').order('sort_order').order('created_at', { ascending: false }).then(r => {
-    if (r && !r.error && Array.isArray(r.data) && r.data.length) upd.innerHTML = R.updatesHtml(r.data.map(u => ({ date: u.date_label || '', title: u.title || '', text: u.body || '' })));
+    if (!r || r.error || !Array.isArray(r.data) || !r.data.length) return;
+    const list = r.data.map(u => ({ date: u.date_label || '', title: u.title || '', text: u.body || '' }));
+    upd.innerHTML = R.updatesHtml(list);
+    const ig = $('igPosts');
+    if (ig) { ig.innerHTML = R.instagramHtml(list); ig.hidden = !ig.innerHTML; }
   });
   const jury = $('juryPanelGrid');
   if (jury) sb.from('jury_members').select('id,name,designation,bio,photo_url,edition_year,jury_type,current_edition,display_order,instagram_url,imdb_url,website_url')
