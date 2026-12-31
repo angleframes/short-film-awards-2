@@ -628,6 +628,15 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
       </div>
       <div class="card">
         <div class="card-head"><div class="sksfa-card-head-left">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.5" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="3.6" stroke="currentColor" stroke-width="1.5"/><circle cx="16.6" cy="7.4" r="1" fill="currentColor"/></svg>
+          <div><h2>Instagram Post</h2><p class="sksfa-card-sub">Shows a post or reel on the Festival Updates page. The newest 9 are shown.</p></div>
+        </div></div>
+        <label for="uInsta">Post link</label>
+        <input id="uInsta" type="url" inputmode="url" autocomplete="off" placeholder="https://www.instagram.com/p/…" onkeydown="if(event.key==='Enter')addInstaPost()">
+        <button class="btn" id="uInstaBtn" onclick="addInstaPost()">Add Instagram post</button>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="sksfa-card-head-left">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
           <div><h2>Published Updates</h2><p class="sksfa-card-sub">Newest first, exactly as visitors see them.</p></div>
         </div></div>
@@ -730,6 +739,6 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
 <script src="assets/js/activity-admin.js?v=3"></script>
 <script src="assets/js/screening-admin.js?v=2"></script>
 <script src="assets/js/entry-tools.js?v=2"></script>
-<script src="assets/js/admin.js?v=27"></script>
+<script src="assets/js/admin.js?v=28"></script>
 <script src="assets/js/admin-recovery.js?v=1"></script>
 </html>
