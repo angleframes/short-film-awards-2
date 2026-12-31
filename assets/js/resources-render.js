@@ -18,8 +18,19 @@
         <p class="rs-card-text">${g.text}</p></li>`).join('');
   }
 
+  // Admin → Updates stores an Instagram post as an update whose text is just the post link → 'p/CODE' or 'reel/CODE'
+  function instagramPath(url) {
+    const m = /^https?:\/\/(?:www\.|m\.)?instagram\.com\/(?:[\w.]+\/)?(p|reels?|tv)\/([\w-]{5,40})\/?(?:[?#]\S*)?$/i.exec(String(url || '').trim());
+    return m ? (m[1].toLowerCase() === 'reels' ? 'reel' : m[1].toLowerCase()) + '/' + m[2] : '';
+  }
+  function instagramHtml(list) {
+    return (list || []).map(u => instagramPath(u.text)).filter((p, i, all) => p && all.indexOf(p) === i).slice(0, 9).map(p =>
+      `<iframe class="rs-ig-post" src="https://www.instagram.com/${p}/embed/" title="Instagram post" loading="lazy" allowfullscreen allow="encrypted-media; picture-in-picture"></iframe>`).join('');
+  }
+
   // updates: [{ date, title, text }] — same badge rules as the former homepage feed
   function updatesHtml(list) {
+    list = (list || []).filter(u => !instagramPath(u.text)); // Instagram posts get their own block below the updates
     if (!list || !list.length) return '<div class="rs-note"><p>No festival updates yet. New announcements will appear here soon.</p></div>';
     const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     return list.map(u => {
@@ -66,5 +77,5 @@
     return html;
   }
 
-  root.SKResources = { esc, guidelinesHtml, updatesHtml, juryHtml };
+  root.SKResources = { esc, guidelinesHtml, updatesHtml, instagramHtml, juryHtml };
 })(typeof window !== 'undefined' ? window : globalThis);
