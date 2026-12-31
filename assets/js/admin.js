@@ -1823,13 +1823,16 @@ async function loadUpdates() {
   if (error) return toast(error.message, 'err');
   const box = document.getElementById('updatesList');
   if (!data || !data.length) { box.innerHTML = '<div class="empty-state"><span class="em-icon">📢</span><h3>No updates yet</h3><p>Add a festival update above.</p></div>'; return; }
-  box.innerHTML = data.map(u => instaPostUrl(u.body) ? `
+  _updateRows = data;
+  box.innerHTML = data.map(u => instaParts(u) ? `
     <div class="update-card">
+      ${instaParts(u).image ? `<img src="${esc(instaParts(u).image)}" alt="" loading="lazy" style="width:64px;border-radius:8px;align-self:flex-start;">` : ''}
       <div class="update-card-body">
         <div class="update-card-date">Instagram</div>
         <div class="update-card-title">${esc(u.title)}</div>
-        <div class="update-card-text"><a href="${esc(instaPostUrl(u.body))}" target="_blank" rel="noopener noreferrer" style="color:inherit;overflow-wrap:anywhere;">${esc(instaPostUrl(u.body))}</a></div>
+        <div class="update-card-text">${instaParts(u).image ? esc(instaParts(u).text) : 'Not on the website yet. Choose Edit and add the poster image.'}</div>
       </div>
+      <button class="btn-ghost btn-sm" onclick="editInstaPost(${u.id})">Edit</button>
       <button class="btn-del" onclick="delUpdate(${u.id})">Delete</button>
     </div>` : `
     <div class="update-card">
@@ -1841,29 +1844,91 @@ async function loadUpdates() {
       <button class="btn-del" onclick="delUpdate(${u.id})">Delete</button>
     </div>`).join('');
 }
-// An Instagram post is stored as an update whose text is only the post link (see instagramPath in resources-render.js).
+// An Instagram post is stored as an update whose text is: post link, poster image URL, description — one per line
+// (read back by instagramPost in resources-render.js).
+let _updateRows = [], _instaEdit = null, _instaBlob = null;
 function instaPostUrl(v) {
   const m = /^(?:https?:\/\/)?(?:www\.|m\.)?instagram\.com\/(?:[\w.]+\/)?(p|reels?|tv)\/([\w-]{5,40})\/?(?:[?#]\S*)?$/i.exec(String(v || '').trim());
   if (!m) return '';
   const kind = m[1].toLowerCase() === 'reels' ? 'reel' : m[1].toLowerCase();
   return `https://www.instagram.com/${kind}/${m[2]}/`;
 }
-async function addInstaPost() {
-  const input = document.getElementById('uInsta'), btn = document.getElementById('uInstaBtn');
-  if (btn.disabled) return;
-  const url = instaPostUrl(input.value);
-  if (!url) { input.focus(); return toast('Paste the link of one Instagram post or reel. In Instagram: Share → Copy link.', 'err'); }
-  btn.disabled = true; btn.textContent = 'Adding…';
+function instaParts(u) {
+  const [link, image = '', ...rest] = String(u.body || '').trim().split('\n').map(x => x.trim());
+  const url = instaPostUrl(link);
+  return url ? { link: url, image: /^https:\/\//.test(image) ? image : '', text: rest.join('\n').trim() } : null;
+}
+function instaPreview(src) {
+  const img = document.getElementById('uInstaPrev');
+  if (img.src.startsWith('blob:')) URL.revokeObjectURL(img.src);
+  img.style.display = src ? 'block' : 'none';
+  if (src) img.src = src; else img.removeAttribute('src');
+  document.getElementById('uInstaPick').textContent = src ? 'Replace image' : 'Choose image';
+}
+function resetInstaForm() {
+  _instaEdit = null; _instaBlob = null;
+  ['uInsta', 'uInstaTitle', 'uInstaText'].forEach(id => { document.getElementById(id).value = ''; });
+  instaPreview('');
+  document.getElementById('uInstaHead').textContent = 'Instagram Post';
+  document.getElementById('uInstaBtn').textContent = 'Add Instagram post';
+  document.getElementById('uInstaCancel').style.display = 'none';
+}
+function editInstaPost(id) {
+  const u = _updateRows.find(r => r.id === id), p = u && instaParts(u);
+  if (!p) return;
+  resetInstaForm();
+  _instaEdit = { id, image: p.image };
+  document.getElementById('uInsta').value = p.link;
+  document.getElementById('uInstaTitle').value = /^Instagram (post|reel)$/.test(u.title || '') ? '' : u.title || '';
+  document.getElementById('uInstaText').value = p.text;
+  instaPreview(p.image);
+  document.getElementById('uInstaHead').textContent = 'Edit Instagram Post';
+  document.getElementById('uInstaBtn').textContent = 'Save changes';
+  document.getElementById('uInstaCancel').style.display = '';
+  document.getElementById('uInstaHead').scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
+async function pickInstaImage(input) {
+  const file = input.files && input.files[0]; input.value = '';
+  if (!file) return;
   try {
-    const dup = await sb.from('updates_feed').select('id').eq('body', url).limit(1);
-    if (dup.error) throw dup.error;
-    if (dup.data && dup.data.length) throw new Error('This post is already added.');
-    const { error } = await sb.from('updates_feed').insert({ title: url.includes('/reel/') ? 'Instagram reel' : 'Instagram post', body: url });
-    if (error) throw error;
-    input.value = '';
-    toast('Instagram post added', 'ok'); loadUpdates();
-  } catch (e) { toast(e.message, 'err'); }
-  finally { btn.disabled = false; btn.textContent = 'Add Instagram post'; }
+    const bmp = await createImageBitmap(file), k = Math.min(1, 1080 / bmp.width);
+    const c = document.createElement('canvas');
+    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, 'image/webp', 0.86));
+    if (!blob) throw new Error();
+    _instaBlob = blob; instaPreview(URL.createObjectURL(blob));
+  } catch (e) { toast('This image could not be opened. Use a JPG, PNG or WebP file.', 'err'); }
+}
+function instaImagePath(url) { const m = /\/object\/public\/gallery\/(instagram\/[^?#]+)$/.exec(url || ''); return m ? m[1] : ''; }
+async function saveInstaPost() {
+  const val = id => document.getElementById(id).value.trim(), btn = document.getElementById('uInstaBtn'), edit = _instaEdit;
+  if (btn.disabled) return;
+  const url = instaPostUrl(val('uInsta')), title = val('uInstaTitle');
+  if (!url) return toast('Paste the link of one Instagram post or reel. In Instagram: Share → Copy link.', 'err');
+  if (!title) return toast('Enter a title for this post.', 'err');
+  if (!_instaBlob && !(edit && edit.image)) return toast('Choose the poster image.', 'err');
+  if (_updateRows.some(r => (!edit || r.id !== edit.id) && (instaParts(r) || {}).link === url)) return toast('This post is already added.', 'err');
+  const label = btn.textContent; let path = '';
+  btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    let image = edit && edit.image;
+    if (_instaBlob) {
+      path = `instagram/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.webp`;
+      const up = await sb.storage.from('gallery').upload(path, _instaBlob, { upsert: false, contentType: 'image/webp', cacheControl: '31536000' });
+      if (up.error) { path = ''; throw up.error; }
+      image = sb.storage.from('gallery').getPublicUrl(path).data.publicUrl;
+    }
+    const row = { title, body: [url, image, val('uInstaText')].join('\n').trim() };
+    const res = edit ? await sb.from('updates_feed').update(row).eq('id', edit.id).select('id') : await sb.from('updates_feed').insert(row).select('id');
+    if (res.error) throw res.error;
+    if (!res.data || !res.data.length) throw new Error('Nothing was saved. Please sign in again.');
+    if (edit && path && instaImagePath(edit.image)) await sb.storage.from('gallery').remove([instaImagePath(edit.image)]);
+    resetInstaForm(); toast(edit ? 'Instagram post saved' : 'Instagram post added', 'ok'); loadUpdates();
+  } catch (e) {
+    if (path) await sb.storage.from('gallery').remove([path]).catch(() => {});
+    btn.textContent = label; toast('Could not save: ' + e.message, 'err');
+  } finally { btn.disabled = false; }
 }
 async function addUpdate(ev) {
   const btn = ev?.target;
@@ -1882,7 +1947,11 @@ async function addUpdate(ev) {
 async function delUpdate(id) {
   if (window.UI) { if (!await UI.confirm('Delete this update?', { title: 'Delete Update', danger: true })) return; }
   else { if (!confirm('Delete this update?')) return; }
-  await sb.from('updates_feed').delete().eq('id', id);
+  const { error } = await sb.from('updates_feed').delete().eq('id', id);
+  if (error) return toast(error.message, 'err');
+  const img = instaImagePath((instaParts(_updateRows.find(r => r.id === id) || {}) || {}).image);
+  if (img) await sb.storage.from('gallery').remove([img]);
+  if (_instaEdit && _instaEdit.id === id) resetInstaForm();
   toast('Deleted', 'ok'); loadUpdates();
 }
 
