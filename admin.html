@@ -629,11 +629,21 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
       <div class="card">
         <div class="card-head"><div class="sksfa-card-head-left">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.5" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="3.6" stroke="currentColor" stroke-width="1.5"/><circle cx="16.6" cy="7.4" r="1" fill="currentColor"/></svg>
-          <div><h2>Instagram Post</h2><p class="sksfa-card-sub">Shows a post or reel on the Festival Updates page. The newest 9 are shown.</p></div>
+          <div><h2 id="uInstaHead">Instagram Post</h2><p class="sksfa-card-sub">Shown as a poster on the Festival Updates page. The newest one is large, with up to 8 more below it.</p></div>
         </div></div>
-        <label for="uInsta">Post link</label>
-        <input id="uInsta" type="url" inputmode="url" autocomplete="off" placeholder="https://www.instagram.com/p/…" onkeydown="if(event.key==='Enter')addInstaPost()">
-        <button class="btn" id="uInstaBtn" onclick="addInstaPost()">Add Instagram post</button>
+        <div class="grid2">
+          <div><label for="uInsta">Post link</label><input id="uInsta" type="url" inputmode="url" autocomplete="off" placeholder="https://www.instagram.com/p/…"></div>
+          <div><label for="uInstaTitle">Title</label><input id="uInstaTitle" type="text" maxlength="120" autocomplete="off" placeholder="e.g. See you on 12 February"></div>
+        </div>
+        <label for="uInstaText">Short description (optional)</label>
+        <textarea id="uInstaText" maxlength="400" style="min-height:80px;"></textarea>
+        <label>Poster image</label>
+        <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:18px;">
+          <img id="uInstaPrev" alt="Selected poster" style="width:88px;border-radius:10px;display:none;">
+          <label class="btn-ghost btn-sm mg-upload" style="margin:0;"><span id="uInstaPick">Choose image</span><input type="file" accept="image/png,image/jpeg,image/webp" hidden id="uInstaFile" onchange="pickInstaImage(this)"></label>
+        </div>
+        <button class="btn" id="uInstaBtn" onclick="saveInstaPost()">Add Instagram post</button>
+        <button class="btn-ghost" id="uInstaCancel" onclick="resetInstaForm()" style="display:none;">Cancel</button>
       </div>
       <div class="card">
         <div class="card-head"><div class="sksfa-card-head-left">
@@ -739,6 +749,6 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
 <script src="assets/js/activity-admin.js?v=3"></script>
 <script src="assets/js/screening-admin.js?v=2"></script>
 <script src="assets/js/entry-tools.js?v=2"></script>
-<script src="assets/js/admin.js?v=28"></script>
+<script src="assets/js/admin.js?v=29"></script>
 <script src="assets/js/admin-recovery.js?v=1"></script>
 </html>
