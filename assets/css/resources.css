@@ -144,6 +144,19 @@
 .rs-prose a { color: #fff; }
 .rs-more { margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 18px; }
 .rs-center { justify-content: center; }
+/* Instagram: the boxes are Instagram's own embeds, so they stay white */
+.rs-ig { margin-top: 56px; max-width: 1080px; }
+.rs-ig-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+.rs-ig-title { margin: 0; font-size: 1.35rem; font-weight: 700; color: #fff; }
+.rs-ig-follow { color: #fff; font-size: 0.88rem; text-underline-offset: 4px; white-space: nowrap; }
+.rs-ig-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 326px), 1fr)); gap: 16px; align-items: start; margin-bottom: 16px; }
+@media (max-width: 700px) { /* phones: swipe sideways instead of a very long page */
+  .rs-ig-grid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 88%; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .rs-ig-grid iframe { scroll-snap-align: start; }
+}
+.rs-ig-grid[hidden] { display: none; }
+.rs-ig iframe { display: block; width: 100%; height: 560px; border: 0; border-radius: 12px; background: #fff; color-scheme: light; }
+.rs-ig .rs-ig-profile { max-width: 540px; height: 500px; }
 .rs-updated { font-size: 0.72rem; letter-spacing: 1.6px; text-transform: uppercase; color: rgba(255,255,255,0.45); margin: 0 0 16px; }
 .rs-juror-role { font-size: 0.82rem; line-height: 1.5; color: rgba(255,255,255,0.6); margin: 0 0 10px; }
 .rs-juror-bio { text-align: left; font-size: 0.86rem; }
