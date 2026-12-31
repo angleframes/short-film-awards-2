@@ -299,6 +299,7 @@
                         }, (payload) => {
                             if (payload.new && typeof payload.new.registration_open !== 'undefined') {
                                 REGISTRATION_GATE.isOpen = !!payload.new.registration_open;
+                                if (payload.new.submission_deadline) PORTAL_TIMELINES.submissionDeadline = payload.new.submission_deadline;
                                 evaluateRegistrationGateState();
                             }
                             if (payload.new && 'recognition' in payload.new) {
@@ -978,10 +979,68 @@
         let _originalRegCardHTML = null;
 
         const HOME_TITLE = 'International Short Film Awards 2026 | Sharankrishna Short Film Awards';
-        function evaluateRegistrationGateState() {
+        // Text that changes when submissions close; the page's own (open) markup is kept and restored on reopen.
+        const CLOSED_COPY = {
+            navRegistration: 'The Event <span aria-hidden="true">&rarr;</span>',
+            heroSubmitBtn: 'See You at the Event &rarr;',
+            deadlineTag: '2026 Submissions',
+            ribbonDeadlineLabel: 'Submissions Closed',
+            datesDeadlineTitle: 'Submissions Closed',
+            ctaEyebrow: 'Submissions Closed',
+            submitCtaHeading: '<span class="shiny-text">Your Next Film<br>Has a Place Here.</span>',
+            ctaLead: 'Submissions for the Sharankrishna Short Film Awards 2026 are now closed. Missed it this time? Keep making your film, and enter it in our next edition.',
+            ctaSubmitBtn: 'Follow for the Next Edition <span aria-hidden="true">&rarr;</span>',
+            regEyebrow: 'Submissions Closed',
+            regHeading: '<span class="shiny-text">That&rsquo;s a Wrap</span>'
+        };
+        const _openCopy = {};
+        const FESTIVAL_INSTAGRAM = 'https://www.instagram.com/sharankrishna_shortfilm_awards/';
+
+        function closedCardHTML() {
+            const label = PORTAL_TIMELINES.eventLabelText;
+            const d = new Date(label), ok = !isNaN(d);
+            const ymd = x => x.getFullYear() + String(x.getMonth() + 1).padStart(2, '0') + String(x.getDate()).padStart(2, '0');
+            const next = ok ? new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1) : null;
+            const over = ok && Date.now() > next.getTime();
+            const cal = ok ? 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('Sharankrishna Short Film Awards 2026: Grand Awards Ceremony') +
+                '&dates=' + ymd(d) + '/' + ymd(next) + '&location=' + encodeURIComponent('JAIN (Deemed-to-be University), Kochi Campus, Kerala') : '';
+            const date = ok
+                ? `<span class="wrap-day">${d.getDate()}</span><span class="wrap-month">${d.toLocaleDateString('en-GB', { month: 'long' })}<br>${d.getFullYear()}</span>`
+                : `<span class="wrap-month">${_abEsc(label)}</span>`;
+            return `
+                <span class="edge-light"></span>
+                <div class="wrap-card">
+                    <div class="wrap-copy">
+                        <h3 class="wrap-title">Thank you for every film.</h3>
+                        <p>Submissions for the Sharankrishna Short Film Awards 2026 are now closed. To everyone who trusted us with a story: thank you.</p>
+                        <div class="wrap-next">
+                            <h4>Missed this edition?</h4>
+                            <p>You can enter your short film in the next Sharankrishna Short Film Awards. Follow us to know when entries open.</p>
+                            <a class="map-link" href="${FESTIVAL_INSTAGRAM}" target="_blank" rel="noopener noreferrer">Follow on Instagram <span aria-hidden="true">&#8599;</span></a>
+                        </div>
+                    </div>
+                    <div class="wrap-ticket">
+                        <p class="wrap-ticket-title">${over ? 'Thank you for being there.' : 'Now, see you at the event.'}</p>
+                        <div class="wrap-date">${date}</div>
+                        <div class="wrap-tear" aria-hidden="true"></div>
+                        <p class="wrap-ticket-name">Grand Awards Ceremony &amp; Winners Announcement</p>
+                        <p class="wrap-ticket-venue">JAIN (Deemed-to-be University)<br>Kochi Campus, Kerala</p>
+                        ${over ? '' : `<div class="wrap-ticket-actions">
+                            ${cal ? `<a class="is-solid" href="${cal}" target="_blank" rel="noopener noreferrer">Add to Google Calendar</a>` : ''}
+                            <a href="https://share.google/U07SvhrCHIWx0bN92" target="_blank" rel="noopener noreferrer">View on map</a>
+                        </div>`}
+                    </div>
+                </div>`;
+        }
+
+        // Someone already filling the form (or paying) when the deadline passes keeps it until they leave the page.
+        let _regFormTouched = false, _lastGateOpen = null;
+        ['input', 'click'].forEach(ev => document.addEventListener(ev, e => {
+            if (e.target.closest && e.target.closest('#registrationCardContent')) _regFormTouched = true;
+        }, true));
+
+        function evaluateRegistrationGateState(keepForm) {
             const browserTitleEl = document.getElementById('browserTabTitle');
-            const navRegLink = document.getElementById('navRegistration');
-            const heroSubmitBtn = document.getElementById('heroSubmitBtn');
             const formContainer = document.getElementById('registrationCardContent');
 
             if (formContainer && _originalRegCardHTML === null) {
@@ -989,36 +1048,23 @@
             }
 
             const open = computeGateOpen();
-            const ctaSection = document.getElementById('submitCta');
+            _lastGateOpen = open;
+            document.body.classList.toggle('submissions-closed', !open);
+            Object.keys(CLOSED_COPY).forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                if (!(id in _openCopy)) _openCopy[id] = el.innerHTML;
+                el.innerHTML = open ? _openCopy[id] : CLOSED_COPY[id];
+            });
             const ctaBtn = document.getElementById('ctaSubmitBtn');
-            if (ctaSection) ctaSection.classList.toggle('is-closed', !open);
-            const ctaEyebrow = document.getElementById('ctaEyebrow');
-            const ctaKicker = document.getElementById('ctaKicker');
-            if (ctaEyebrow) ctaEyebrow.textContent = open ? 'Submissions Open' : 'Submissions Closed';
-            if (ctaKicker) ctaKicker.textContent = open ? 'Entries are open across' : 'Categories & key dates';
             if (ctaBtn) {
-                ctaBtn.innerHTML = open ? 'Submit Your Film <span aria-hidden="true">&rarr;</span>' : 'Registrations Closed';
-                if (open) ctaBtn.removeAttribute('aria-disabled'); else ctaBtn.setAttribute('aria-disabled', 'true');
-                ctaBtn.tabIndex = open ? 0 : -1;
-            }
-            const howBtn = document.getElementById('howStartBtn');
-            if (howBtn) {
-                howBtn.innerHTML = open ? 'Start Your Submission <span aria-hidden="true">&rarr;</span>' : 'Registrations Closed';
-                if (open) howBtn.removeAttribute('aria-disabled'); else howBtn.setAttribute('aria-disabled', 'true');
-                howBtn.tabIndex = open ? 0 : -1;
+                ctaBtn.href = open ? '#section-registration' : FESTIVAL_INSTAGRAM;
+                if (open) { ctaBtn.removeAttribute('target'); ctaBtn.removeAttribute('rel'); }
+                else { ctaBtn.target = '_blank'; ctaBtn.rel = 'noopener noreferrer'; }
             }
 
             if (open) {
                 if (browserTitleEl) browserTitleEl.textContent = HOME_TITLE;
-                if (navRegLink) navRegLink.innerHTML = 'Submit <span aria-hidden="true">&rarr;</span>';
-                if (heroSubmitBtn) {
-                    heroSubmitBtn.textContent = "Submit Your Film →";
-                    heroSubmitBtn.style.background = "";
-                    heroSubmitBtn.style.color = "";
-                    heroSubmitBtn.style.border = "";
-                    heroSubmitBtn.style.boxShadow = "";
-                    heroSubmitBtn.style.pointerEvents = "";
-                }
                 // Restore the wizard if a previous closed-render had replaced it.
                 if (formContainer && _originalRegCardHTML !== null && document.getElementById('submissionForm') === null) {
                     formContainer.innerHTML = _originalRegCardHTML;
@@ -1027,26 +1073,7 @@
                 }
             } else {
                 if (browserTitleEl) browserTitleEl.textContent = HOME_TITLE;   // one stable title for search results
-                if (navRegLink) navRegLink.textContent = "Entries Closed";
-                if (heroSubmitBtn) {
-                    heroSubmitBtn.textContent = "Registrations Closed";
-                    heroSubmitBtn.style.background = "rgba(255,255,255,0.05)";
-                    heroSubmitBtn.style.color = "rgba(255,255,255,0.4)";
-                    heroSubmitBtn.style.border = "1px solid rgba(255,255,255,0.08)";
-                    heroSubmitBtn.style.boxShadow = "none";
-                    heroSubmitBtn.style.pointerEvents = "none";
-                }
-                if (formContainer) {
-                    formContainer.innerHTML = `
-                        <div class="closed-state-card">
-                            <div class="closed-state-icon">🔒</div>
-                            <h2 class="portal-main-heading" style="margin-bottom:12px;">Registrations Closed</h2>
-                            <p style="color:rgba(255,255,255,0.7); font-size:0.95rem; line-height:1.6;">
-                                The intake window for short film entries has reached its expiration cutoff ceiling. Thank you to everyone who submitted their vision.
-                            </p>
-                        </div>
-                    `;
-                }
+                if (formContainer && !keepForm) formContainer.innerHTML = closedCardHTML();
             }
             document.body.classList.add('cfg-ready'); // reveal (kills the load flash)
         }
@@ -1062,9 +1089,8 @@
                     document.getElementById("d-hours").textContent = String(Math.floor((distanceDeadline % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))).padStart(2, '0');
                     document.getElementById("d-mins").textContent = String(Math.floor((distanceDeadline % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, '0');
                     document.getElementById("d-secs").textContent = String(Math.floor((distanceDeadline % (1000 * 60)) / 1000)).padStart(2, '0');
-                } else {
-                    document.getElementById("deadlineCountdown").innerHTML = `<span style="font-size:0.85rem; color:#ff453a; font-weight:600; letter-spacing:0.5px;">SUBMISSIONS CLOSED</span>`;
                 }
+                if (_lastGateOpen && !computeGateOpen()) evaluateRegistrationGateState(_regFormTouched);
 
                 if (distanceEvent > 0) {
                     document.getElementById("e-days").textContent = String(Math.floor(distanceEvent / (1000 * 60 * 60 * 24))).padStart(2, '0');
