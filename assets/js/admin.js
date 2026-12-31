@@ -1823,7 +1823,15 @@ async function loadUpdates() {
   if (error) return toast(error.message, 'err');
   const box = document.getElementById('updatesList');
   if (!data || !data.length) { box.innerHTML = '<div class="empty-state"><span class="em-icon">📢</span><h3>No updates yet</h3><p>Add a festival update above.</p></div>'; return; }
-  box.innerHTML = data.map(u => `
+  box.innerHTML = data.map(u => instaPostUrl(u.body) ? `
+    <div class="update-card">
+      <div class="update-card-body">
+        <div class="update-card-date">Instagram</div>
+        <div class="update-card-title">${esc(u.title)}</div>
+        <div class="update-card-text"><a href="${esc(instaPostUrl(u.body))}" target="_blank" rel="noopener noreferrer" style="color:inherit;overflow-wrap:anywhere;">${esc(instaPostUrl(u.body))}</a></div>
+      </div>
+      <button class="btn-del" onclick="delUpdate(${u.id})">Delete</button>
+    </div>` : `
     <div class="update-card">
       <div class="update-card-body">
         <div class="update-card-date">${esc(u.date_label)||'—'}</div>
@@ -1832,6 +1840,30 @@ async function loadUpdates() {
       </div>
       <button class="btn-del" onclick="delUpdate(${u.id})">Delete</button>
     </div>`).join('');
+}
+// An Instagram post is stored as an update whose text is only the post link (see instagramPath in resources-render.js).
+function instaPostUrl(v) {
+  const m = /^(?:https?:\/\/)?(?:www\.|m\.)?instagram\.com\/(?:[\w.]+\/)?(p|reels?|tv)\/([\w-]{5,40})\/?(?:[?#]\S*)?$/i.exec(String(v || '').trim());
+  if (!m) return '';
+  const kind = m[1].toLowerCase() === 'reels' ? 'reel' : m[1].toLowerCase();
+  return `https://www.instagram.com/${kind}/${m[2]}/`;
+}
+async function addInstaPost() {
+  const input = document.getElementById('uInsta'), btn = document.getElementById('uInstaBtn');
+  if (btn.disabled) return;
+  const url = instaPostUrl(input.value);
+  if (!url) { input.focus(); return toast('Paste the link of one Instagram post or reel. In Instagram: Share → Copy link.', 'err'); }
+  btn.disabled = true; btn.textContent = 'Adding…';
+  try {
+    const dup = await sb.from('updates_feed').select('id').eq('body', url).limit(1);
+    if (dup.error) throw dup.error;
+    if (dup.data && dup.data.length) throw new Error('This post is already added.');
+    const { error } = await sb.from('updates_feed').insert({ title: url.includes('/reel/') ? 'Instagram reel' : 'Instagram post', body: url });
+    if (error) throw error;
+    input.value = '';
+    toast('Instagram post added', 'ok'); loadUpdates();
+  } catch (e) { toast(e.message, 'err'); }
+  finally { btn.disabled = false; btn.textContent = 'Add Instagram post'; }
 }
 async function addUpdate(ev) {
   const btn = ev?.target;
