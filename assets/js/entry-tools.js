@@ -194,5 +194,5 @@ window.EntryTools = (function () {
       (isPaidEntry(r) ? '' : '<button class="btn-ghost btn-xs" onclick="EntryTools.payLink(' + Number(r.id) + ')">Payment link</button>');
   }
   function nameFlag(r) { return looksLikeLink(r.film_name) ? ' <span class="tag et-warn">Link in name</span>' : ''; }
-  return { edit: edit, payLink: payLink, rowButtons: rowButtons, nameFlag: nameFlag };
+  return { dialog: dialog, edit: edit, payLink: payLink, rowButtons: rowButtons, nameFlag: nameFlag };
 })();
