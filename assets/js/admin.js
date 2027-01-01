@@ -174,6 +174,7 @@ function switchTab(name) {
   if (name === 'festival' && window.MediaAdmin) MediaAdmin.load();
   if (name === 'jury' && window.JuryAdmin) JuryAdmin.load();
   if (name === 'sponsors' && window.SponsorsAdmin) SponsorsAdmin.load();
+  if (name === 'sponsorpay' && window.SponsorPay) SponsorPay.load();
   if (name === 'receipts' && window.ReceiptsAdmin) ReceiptsAdmin.load();
   if (name === 'activity' && window.ActivityAdmin) ActivityAdmin.load();
 }
@@ -202,6 +203,7 @@ async function gate() {
   if (window.MediaAdmin) MediaAdmin.init(sb);
   if (window.JuryAdmin) JuryAdmin.init(sb);
   if (window.SponsorsAdmin) SponsorsAdmin.init(sb);
+  if (window.SponsorPay) SponsorPay.init(sb);
   if (window.ReceiptsAdmin) ReceiptsAdmin.init(sb);
   document.getElementById('whoami').textContent = session.user.email;
   document.getElementById('whoAvatar').textContent = (session.user.email || '?').charAt(0).toUpperCase();
