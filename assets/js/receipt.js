@@ -20,6 +20,9 @@ window.SKReceipt = (function () {
             var n = BigInt(m[2]) * 100000n + BigInt(m[3]);
             return 'SKSFA-RCT-' + m[1] + '-' + n.toString(36).toUpperCase();
         }
+        // Sponsor orders: SKSP_<epochMs>_<12 hex>  →  SKSFA-SPR-<base36>-<6 hex>
+        m = /^SKSP_(\d{13})_([0-9a-f]{6})[0-9a-f]{6}$/.exec(String(orderId || '').trim());
+        if (m) return 'SKSFA-SPR-' + (Number(m[1]).toString(36) + '-' + m[2]).toUpperCase();
         return 'SKSFA-RCT-' + String(orderId || '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toUpperCase();
     }
 
@@ -65,7 +68,8 @@ window.SKReceipt = (function () {
             amount: Number(r.amount),
             currency: String(r.currency || 'INR').toUpperCase(),
             method: methodLabel(r.method),
-            paidAt: r.paidAt || null
+            paidAt: r.paidAt || null,
+            sponsor: r.sponsor || null   // { company, contact, purpose, address, gstin } for a sponsorship payment
         };
     }
 
@@ -138,7 +142,8 @@ window.SKReceipt = (function () {
         ctx.closePath();
     }
 
-    function draw(rec, logo) {
+    // tight: smaller row spacing, used only when long sponsor details would run into the footer
+    function draw(rec, logo, tight) {
         var canvas = document.createElement('canvas');
         canvas.width = Math.round(W * K); canvas.height = Math.round(H * K);
         var ctx = canvas.getContext('2d');
@@ -159,8 +164,8 @@ window.SKReceipt = (function () {
         }
         ctx.fillStyle = '#ffffff'; font(ctx, 21, 700); spaced(ctx, 'PAYMENT RECEIPT', R, 62, 2.2, 'right');
         ctx.fillStyle = C.silver; font(ctx, 9.5, 500); ctx.textAlign = 'right';
-        ctx.fillText('Sharankrishna Short Film Awards 2026', R, 82);
-        ctx.fillText('Festival entry fee', R, 96);
+        ctx.fillText(rec.sponsor ? 'Sharankrishna Short Film Awards' : 'Sharankrishna Short Film Awards 2026', R, 82);
+        ctx.fillText(rec.sponsor ? 'Sponsorship' : 'Festival entry fee', R, 96);
         ctx.textAlign = 'left';
 
         // Meta row
@@ -184,23 +189,29 @@ window.SKReceipt = (function () {
         // Sections
         var VX = L + 168, VW = R - VX;
         function section(title, rows) {
-            y += 30;
+            y += tight ? 22 : 30;
             ctx.fillStyle = C.mute; font(ctx, 8, 700); spaced(ctx, title.toUpperCase(), L, y, 1.6);
             y += 10;
             rows.forEach(function (row, i) {
                 font(ctx, 10.5, 600);
                 var lines = wrap(ctx, row[1] || '—', VW);
-                var rh = Math.max(28, 14 + lines.length * 15);
-                var ty = y + 18;
+                var rh = tight ? 8 + lines.length * 12 : Math.max(28, 14 + lines.length * 15);
+                var ty = y + (tight ? 13 : 18);
                 ctx.fillStyle = C.mute; font(ctx, 9.5, 400); ctx.fillText(row[0], L, ty);
                 ctx.fillStyle = C.text; font(ctx, 10.5, row[2] ? 700 : 600);
-                lines.forEach(function (ln, j) { ctx.fillText(ln, VX, ty + j * 15); });
+                lines.forEach(function (ln, j) { ctx.fillText(ln, VX, ty + j * (tight ? 12 : 15)); });
                 y += rh;
                 if (i < rows.length - 1) { ctx.strokeStyle = '#efefef'; ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(R, y); ctx.stroke(); }
             });
         }
-        section('Filmmaker', [['Name', rec.name], ['Registered email', rec.email]]);
-        section('Film submission', [['Film title', rec.film], ['Category', rec.category]]);
+        if (rec.sponsor) {
+            var sp = rec.sponsor;
+            section('Received from', [['Company', sp.company, true], ['Contact person', sp.contact], ['Address', sp.address], ['GSTIN', sp.gstin], ['Payment for', sp.purpose || 'Sponsorship']]
+                .filter(function (r) { return r[1]; }));
+        } else {
+            section('Filmmaker', [['Name', rec.name], ['Registered email', rec.email]]);
+            section('Film submission', [['Film title', rec.film], ['Category', rec.category]]);
+        }
         section('Payment details', [
             ['Amount paid', money(rec.amount, rec.currency), true],
             ['Currency', rec.currency],
@@ -209,7 +220,8 @@ window.SKReceipt = (function () {
             ['Cashfree payment reference', rec.paymentRef || 'Not provided by Cashfree'],
             ['Cashfree order ID', rec.orderId],
             ['Payment date and time', istDate(rec.paidAt, true)]
-        ]);
+        ].slice(rec.sponsor ? 2 : 0));   // sponsor receipts show the amount once, in the total
+        if (rec.sponsor && !tight && y + 92 > H - 98) return draw(rec, logo, true);
 
         // Total
         y += 22;
@@ -221,7 +233,9 @@ window.SKReceipt = (function () {
         var fy = H - 98;
         ctx.strokeStyle = C.line; ctx.beginPath(); ctx.moveTo(L, fy); ctx.lineTo(R, fy); ctx.stroke();
         ctx.fillStyle = C.soft; font(ctx, 8, 400);
-        var note = 'This receipt is issued by Sharankrishna Short Film Awards (presented by Angle Frames) for the festival entry fee. ' +
+        var note = rec.sponsor ? 'This receipt is issued by Sharankrishna Short Film Awards (presented by Angle Frames) for a sponsorship payment. ' +
+            'The payment was processed by Cashfree Payments; this is the festival’s own receipt, not an official Cashfree document. It is not a tax invoice.'
+            : 'This receipt is issued by Sharankrishna Short Film Awards (presented by Angle Frames) for the festival entry fee. ' +
             'The payment was processed by Cashfree Payments; this is the festival’s own receipt, not an official Cashfree document. ' +
             'The entry fee is non-refundable as per the festival terms.';
         wrap(ctx, note, CW).forEach(function (ln, i) { ctx.fillText(ln, L, fy + 18 + i * 12); });
@@ -241,7 +255,7 @@ window.SKReceipt = (function () {
         if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (_) {} }
         var canvas = draw(rec, logo);
         var pdf = new JsPDF({ unit: 'pt', format: 'a4', compress: true });
-        pdf.setProperties({ title: 'Payment Receipt ' + rec.receiptNo, subject: 'Sharankrishna Short Film Awards — entry fee receipt', author: 'Sharankrishna Short Film Awards', creator: 'sharankrishnashortfilmawards.com' });
+        pdf.setProperties({ title: 'Payment Receipt ' + rec.receiptNo, subject: 'Sharankrishna Short Film Awards — ' + (rec.sponsor ? 'sponsorship' : 'entry fee') + ' receipt', author: 'Sharankrishna Short Film Awards', creator: 'sharankrishnashortfilmawards.com' });
         pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, W, H, undefined, 'FAST');
         return { pdf: pdf, rec: rec, fileName: 'SKSFA-Payment-Receipt-' + rec.receiptNo + '.pdf' };
     }
@@ -268,8 +282,15 @@ window.SKReceipt = (function () {
             film: row.film_name, category: row.category, amount: row.amount, currency: row.currency, method: row.payment_method, paidAt: row.paid_at };
     }
 
+    // From a sponsor payment: an Admin sponsor_payments row or the sponsor-pay function's answer. Only paid ones have a receipt.
+    function fromSponsor(r) {
+        if (!r || !r.paid_at) return null;
+        return { orderId: r.cf_order_id || r.order_id, paymentRef: r.cf_payment_id || r.payment_id, amount: r.amount_inr || r.amount, currency: 'INR', method: r.payment_method, paidAt: r.paid_at,
+            sponsor: { company: r.company_name || r.company, contact: r.contact_name || r.contact || '', purpose: r.purpose || '', address: r.address || '', gstin: r.gstin || '' } };
+    }
+
     // Page image only (used to preview the receipt on screen).
     async function render(raw) { return draw(normalise(raw), await loadLogo()); }
 
-    return { receiptNumber: receiptNumber, download: download, build: build, render: render, fromEntry: fromEntry, categoryLabel: categoryLabel };
+    return { receiptNumber: receiptNumber, download: download, build: build, render: render, fromEntry: fromEntry, fromSponsor: fromSponsor, categoryLabel: categoryLabel };
 })();
