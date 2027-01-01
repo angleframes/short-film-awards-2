@@ -49,7 +49,13 @@
     state('ok', OK, 'Thank you, ' + info.company, '<p>Your sponsorship payment has been received.</p><dl class="pd-receipt" style="text-align:left">' +
       line('Amount', inr(info.amount)) + line('For', info.purpose || 'Sponsorship') +
       line('Date', isNaN(d) ? '' : d.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit' })) +
-      line('Payment ID', info.payment_id) + line('Order ID', info.order_id) + '</dl><p class="pd-muted">Open the same link again at any time to see these details.</p>');
+      line('Payment ID', info.payment_id) + line('Order ID', info.order_id) + '</dl><p class="pd-err" id="spErr" role="alert" hidden></p><div class="pd-actions"><button class="pd-btn primary big full" id="spRec" type="button">Download receipt</button></div><p class="pd-muted" style="margin-top:16px">Open the same link again at any time to download your receipt.</p>');
+    document.getElementById('spRec').onclick = async function () {
+      var b = this, err = document.getElementById('spErr'); err.hidden = true; b.disabled = true; b.innerHTML = '<span class="pd-spin"></span> Preparing…';
+      try { await SKReceipt.download(SKReceipt.fromSponsor(info)); }
+      catch (e) { err.textContent = window.SKReceipt ? e.message : 'The receipt tool did not load. Please refresh the page and try again.'; err.hidden = false; }
+      b.disabled = false; b.textContent = 'Download receipt';
+    };
   }
 
   function pendingView() {
