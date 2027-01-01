@@ -56,7 +56,7 @@ window.SponsorPay = (function () {
         <small>${r.paid_at ? `Paid ${esc(date(r.paid_at))} · Order <span class="rc-mono">${esc(r.cf_order_id)}</span>` : `Created ${esc(date(r.created_at))}${r.cf_order_id ? ' · Opened the payment' : ''}`}</small></span>
         <span class="mg-actions"><span class="tag ${st === 'Paid' ? 'paid' : 'pending'}">${st}</span>
         ${st === 'Waiting' ? b('copy', 'Copy link') + `<a class="btn-ghost btn-xs" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/91${esc(r.phone)}?text=${encodeURIComponent(message(r))}">WhatsApp</a>` : ''}
-        ${!r.paid_at && r.cf_order_id ? b('check', 'Check payment') : ''}${st === 'Paid' ? b('copy', 'Copy receipt link') : b('edit', 'Edit')}
+        ${!r.paid_at && r.cf_order_id ? b('check', 'Check payment') : ''}${st === 'Paid' ? b('receipt', 'Download receipt') + b('copy', 'Copy receipt link') : b('edit', 'Edit')}
         ${st === 'Waiting' ? b('stop', 'Stop link') : st === 'Stopped' ? b('start', 'Turn on') : ''}${r.cf_order_id ? '' : b('del', 'Delete')}</span></div>`;
     }).join('') : '<p class="muted-note">No sponsor payments yet.</p>';
   }
@@ -91,6 +91,7 @@ window.SponsorPay = (function () {
     if (a === 'stop' && !await UI.confirm(`${r.company_name} will not be able to pay with this link.`, { title: 'Stop this link?', danger: true })) return;
     if (a === 'del' && !await UI.confirm(`The payment request for ${r.company_name} will be deleted.`, { title: 'Delete payment request?', danger: true })) return;
     b.disabled = true;
+    if (a === 'receipt') return SKReceipt.download(SKReceipt.fromSponsor(r)).catch(e => toast(e.message, 'err')).finally(() => { b.disabled = false; });
     try {
       if (a === 'check') {
         const { data: { session } } = await sb.auth.getSession();
