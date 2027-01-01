@@ -41,6 +41,7 @@ class Fail extends Error {
 type Row = {
   id: string; token: string; company_name: string; contact_name: string; phone: string; email: string; purpose: string;
   amount_inr: number; is_active: boolean; cf_order_id: string | null; cf_payment_id: string | null; paid_at: string | null;
+  payment_method: string | null; address: string; gstin: string;
 };
 const paise = (v: unknown) => Math.round(Number(v) * 100);
 
@@ -59,6 +60,7 @@ async function byToken(token: unknown): Promise<Row> {
 const show = (r: Row) => ({
   company: r.company_name, contact: r.contact_name, purpose: r.purpose, amount: r.amount_inr, currency: "INR",
   paid: !!r.paid_at, paid_at: r.paid_at, order_id: r.paid_at ? r.cf_order_id : null, payment_id: r.cf_payment_id,
+  ...(r.paid_at ? { payment_method: r.payment_method, address: r.address, gstin: r.gstin } : {}), // for the receipt
 });
 
 async function cf(path: string, init: RequestInit = {}) {
