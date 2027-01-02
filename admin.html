@@ -213,8 +213,8 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
 
         <div class="row" style="margin-bottom:10px;">
           <button class="btn-ghost btn-sm" onclick="loadEntries()">↻ Refresh</button>
-          <button class="btn-ghost btn-sm" onclick="exportEntriesCsv()">⬇ CSV</button>
-          <button class="btn-ghost btn-sm" onclick="exportEntriesPdf()">⬇ PDF</button>
+          <button class="btn-ghost btn-sm" onclick="EntryExport.open('csv')">⬇ Excel</button>
+          <button class="btn-ghost btn-sm" onclick="EntryExport.open('pdf')">⬇ PDF</button>
           <button class="btn-ghost btn-sm" onclick="EntryContacts.open()">WhatsApp contacts</button>
           <span class="spacer"></span>
           <span class="muted-note" id="entriesCount" style="margin:0;"></span>
@@ -765,7 +765,8 @@ if (window.top !== window.self) { document.documentElement.style.display = 'none
 <script src="assets/js/screening-admin.js?v=2"></script>
 <script src="assets/js/entry-tools.js?v=3"></script>
 <script src="assets/js/entry-contacts.js?v=1"></script>
+<script src="assets/js/entry-export.js?v=1"></script>
 <script src="assets/js/sponsor-payments-admin.js?v=2"></script>
-<script src="assets/js/admin.js?v=30"></script>
+<script src="assets/js/admin.js?v=31"></script>
 <script src="assets/js/admin-recovery.js?v=1"></script>
 </html>
